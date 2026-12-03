@@ -1,11 +1,11 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "mess-harness",
+  "short_name": "mess-harness",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1F2328",
   "icons": [
     {
       "src": "icon-192.png",
