@@ -25,6 +25,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json",
     "./brand-font.css": "./lib/styles/brand-font.css",
+    "./assets/*": "./lib/assets/*",
     "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
@@ -67,6 +68,7 @@
     "lib/index.js",
     "lib/client.js",
     "lib/styles",
+    "lib/assets",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
     "lib/**/*.js.map",

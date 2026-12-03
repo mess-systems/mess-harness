@@ -1,0 +1,58 @@
+/* mess-harness theme layer.
+ * Palette and type follow the mess.systems brand tokens (https://github.com/mess-systems/brand,
+ * tokens CC BY 4.0, "mess.systems, Pavel Evdokimov"). It only re-maps the static ramps
+ * that design-platform.css defines, so every upstream alias keeps working and upstream
+ * edits to design-platform.css merge without conflicts. Imported after design-platform.css. */
+body,
+body[data-ds-dark-theme] {
+  /* neutral-bluish ramp -> paper (light end) and ink graphite (dark end) */
+  --dsw-static-neutral-bluish-00: #ffffff;
+  --dsw-static-neutral-bluish-50: #faf9f6; /* paper/50 */
+  --dsw-static-neutral-bluish-55: #f6f5f1;
+  --dsw-static-neutral-bluish-60: #f3f1eb;
+  --dsw-static-neutral-bluish-75: #f1eee6; /* paper/100 */
+  --dsw-static-neutral-bluish-90: #edeae1;
+  --dsw-static-neutral-bluish-100: #e9e6dd;
+  --dsw-static-neutral-bluish-150: #e4dfd3; /* paper/200 */
+  --dsw-static-neutral-bluish-200: #d8dee4; /* ink/200 */
+  --dsw-static-neutral-bluish-300: #c9d0d7;
+  --dsw-static-neutral-bluish-310: #bec5cd;
+  --dsw-static-neutral-bluish-400: #9aa4af; /* ink/300 */
+  --dsw-static-neutral-bluish-500: #818b98; /* ink/400 */
+  --dsw-static-neutral-bluish-600: #6f7985;
+  --dsw-static-neutral-bluish-700: #59636e; /* ink/500 */
+  --dsw-static-neutral-bluish-750: #424a53; /* ink/600 */
+  --dsw-static-neutral-bluish-800: #2d333b; /* ink/700 */
+  --dsw-static-neutral-bluish-850: #1f2328; /* ink/800 */
+  --dsw-static-neutral-bluish-875: #1a1e24; /* ink/850 */
+  --dsw-static-neutral-bluish-900: #15181d;
+  --dsw-static-neutral-bluish-950: #111418; /* ink/900 */
+  --dsw-static-neutral-bluish-1000: #0b0d10; /* ink/950 */
+
+  /* accent ramp (upstream names it deepseek-*) -> brand link blue (link/300 #6cb6ff, link/600 #0b5cad) */
+  --dsw-static-deepseek-50: #edf5fd;
+  --dsw-static-deepseek-100: #e1eefb;
+  --dsw-static-deepseek-200: #cbe2f9;
+  --dsw-static-deepseek-300: #a6cff8;
+  --dsw-static-deepseek-400: #6cb6ff;
+  --dsw-static-deepseek-450: #3f96e8;
+  --dsw-static-deepseek-500: #1f72c9;
+  --dsw-static-deepseek-600: #0b5cad;
+  --dsw-static-deepseek-700-delete: #0a4a8c;
+  --dsw-static-deepseek-800: #123a63;
+  --dsw-static-deepseek-900: #12273f;
+
+  /* hard-coded upstream accent */
+  --dsw-alias-brand-primary-new-colorprimary-new-color: #0b5cad;
+}
+
+:root,
+body,
+body[data-ds-dark-theme] {
+  /* type: IBM Plex Sans for text, IBM Plex Mono for code and labels */
+  --dsh-font-family-text-default: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --dsh-font-family-code-default: 'IBM Plex Mono', 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas,
+    'Liberation Mono', Menlo, Courier, 'PingFang SC', 'Microsoft YaHei';
+  --dsw-font-family-brand: 'IBM Plex Mono', var(--dsh-font-family-text-default);
+}
