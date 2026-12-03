@@ -16,6 +16,8 @@ Developer preview, like the upstream line it follows (`dsh-v0.2.3-alpha.3`, comm
 
 Requires Node.js `^24.22.3 || >=26.13.1` and pnpm.
 
+### Run from source
+
 ```sh
 git clone https://github.com/mess-systems/mess-harness.git
 cd mess-harness

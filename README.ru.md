@@ -16,6 +16,8 @@ mess-harness не связан с DeepSeek, не одобрен и не спон
 
 Нужны Node.js `^24.22.3 || >=26.13.1` и pnpm.
 
+### Запуск из исходников
+
 ```sh
 git clone https://github.com/mess-systems/mess-harness.git
 cd mess-harness

@@ -4,10 +4,15 @@
     ".agents/notes/implemented/AGENTS.md",
     ".agents/notes/implemented/CLAUDE.md",
     ".github/review-ownership/README.md",
+    "CONTRIBUTING.md",
+    "README.md",
     "docs/AGENTS.md",
     "docs/cordis-api/inherited.md",
     "docs/i18n/style-samples.md",
     "docs/i18n/terminology.md",
-    "docs/i18n/translation-prompt.md"
+    "docs/i18n/translation-prompt.md",
+    "docs/mess-harness/CHANGES.md",
+    "docs/mess-harness/TELEMETRY-AUDIT.md",
+    "docs/mess-harness/UPSTREAM-SYNC.md"
   ]
 }
