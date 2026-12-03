@@ -1,23 +1,19 @@
 # Contributing
 
-English | [中文](CONTRIBUTING.zh.md)
+English | [Русский](#русский)
 
-Thank you for your interest in contributing to DeepSeek Harness!
+mess-harness is a fork of DeepSeek Harness. Upstream does not accept external pull requests and asks for feedback in its [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
 
-We deeply believe in the power of open source communities, and that belief has shaped this project from the very beginning.
+- A bug or idea about code that is the same as upstream (agent loop, plugins, tools): report it to upstream. Mention the commit you saw it on.
+- A bug or idea about what this fork changes (telemetry defaults, mess.systems look, docs in `docs/mess-harness/`): open an issue in this repository.
+- Before you send a pull request, open an issue and describe the change. Keep fork changes small and in separate commits, so that [syncing with upstream](docs/mess-harness/UPSTREAM-SYNC.md) stays cheap.
+- Never add a collector URL, hostname, address or credential of a private environment to this repository. Use placeholders such as `https://collector.example/v1/logs`.
 
-DeepSeek Harness is still at an early stage and under active development. We are sorry that we cannot accept external pull requests at the moment. However, contributing code to this repository is far from the only way to help. There are many other ways to get involved:
+## Русский
 
-- Identify and report issues or bugs in GitHub Discussions:
-  - Upvote discussions that you would like to bring to the team's attention. We are a very small team and may not be able to reply to every post, but we monitor them and consider them when allocating resources.
-- Contribute to the ecosystem:
-  - Create a plugin that excites you and share it with others:
-    - Associate your GitHub project with the `dsh-plugin` topic to help others discover your plugin.
-  - Write blog posts and how-to guides about DeepSeek Harness.
-  - Answer questions and help other members of the community.
+mess-harness: форк DeepSeek Harness. Upstream не принимает внешние pull request и просит писать в [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
 
-DeepSeek Harness is designed to be deeply customizable. We do not believe that packages in the official repository are inherently more important than packages created by the community. You may consider this repository an idea, an official showcase, and a source of inspiration, but not a mandate from us.
-
-We have already seen exciting projects emerge from the community, and we hope to see the ecosystem continue to grow in its own directions.
-
-Into the unknown.
+- Ошибка или идея в коде, который совпадает с upstream (цикл агента, плагины, инструменты): сообщайте upstream, укажите коммит.
+- Ошибка или идея в том, что меняет форк (умолчания телеметрии, оформление mess.systems, документы в `docs/mess-harness/`): откройте issue в этом репозитории.
+- Перед pull request откройте issue и опишите изменение. Изменения форка держите небольшими и в отдельных коммитах, чтобы [синхронизация с upstream](docs/mess-harness/UPSTREAM-SYNC.md) оставалась дешёвой.
+- Не добавляйте в репозиторий адреса коллекторов, имена хостов, IP и учётные данные приватных сред. Используйте заглушки вроде `https://collector.example/v1/logs`.
