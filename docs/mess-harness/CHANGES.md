@@ -29,7 +29,7 @@ Upstream's `design-platform.css` is untouched, so its updates merge cleanly.
 | `packages/client/ui-primitives/src/client/FishLogo.tsx` | `FishLogo` renders `MessMark`; upstream path exports stay |
 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | hero mark is `MessMark`; whale swim morph removed |
 | `packages/bundle/web-app/cordis.patch.yml` | `ui-brand-official` row `disabled: true` (home-page whale, DeepSeek sidebar wordmark) |
-| tests | `icons.client.spec.tsx`, sidebar snapshot |
+| tests | `icons.client.spec.tsx`, sidebar snapshot, `assembly-test-client.client.spec.ts` (overrides the `ui-secret-mask` row, because `ui-brand-official` is now disabled) |
 
 ## 4. Names and web assets
 
@@ -41,7 +41,9 @@ Upstream's `design-platform.css` is untouched, so its updates merge cleanly.
 
 ## 6. Documents
 
-New `README.md` and `README.ru.md`, `NOTICE.md`, `CONTRIBUTING.md`, one added copyright line in `LICENSE`, `docs/mess-harness/*`. Removed upstream's Chinese copies of README and CONTRIBUTING and their pairing records.
+New `README.md` and `README.ru.md`, `NOTICE.md`, `CONTRIBUTING.md`, one added copyright line in `LICENSE`, `docs/mess-harness/*`. Removed upstream's Chinese copies of README and CONTRIBUTING and their pairing records. The five fork-only documents are listed in `scripts/translation-pairing.manifest.json` as excluded from pairing.
+
+Known deviation: `pnpm run verify-translation-pairing` fails in this fork on five upstream pairs (`docs/user/guide/index`, `docs/user/guide/providers`, `docs/user/develop/basic/index`, `docs/user/develop/basic/publish`, one agent note), because their Chinese copies link to the removed `README.zh.md`. The check passes on pristine upstream. Fix options: restore `README.zh.md` or re-point those links.
 
 ## Left as upstream on purpose
 
