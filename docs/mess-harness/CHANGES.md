@@ -43,12 +43,23 @@ Upstream's `design-platform.css` is untouched, so its updates merge cleanly.
 
 New `README.md` and `README.ru.md`, `NOTICE.md`, `CONTRIBUTING.md`, one added copyright line in `LICENSE`, `docs/mess-harness/*`. Removed upstream's Chinese copies of README and CONTRIBUTING and their pairing records. The five fork-only documents are listed in `scripts/translation-pairing.manifest.json` as excluded from pairing.
 
-Known deviation: `pnpm run verify-translation-pairing` fails in this fork on five upstream pairs (`docs/user/guide/index`, `docs/user/guide/providers`, `docs/user/develop/basic/index`, `docs/user/develop/basic/publish`, one agent note), because their Chinese copies link to the removed `README.zh.md`. The check passes on pristine upstream. Fix options: restore `README.zh.md` or re-point those links.
+The five upstream pairs that linked to the removed `README.zh.md` (`docs/user/guide/index`, `docs/user/guide/providers`, `docs/user/develop/basic/index`, `docs/user/develop/basic/publish`, and one agent note) now point at `README.md`. `pnpm run verify-translation-pairing` passes (1494 pairs). `README.zh.md` is not restored.
+
+## 7. Hero headline
+
+Was: "Into the Unknown" (and the eight locale translations). Is: `mess-harness` in all eight locales. The headline span has `data-testid="hero-headline"`. End-to-end tests wait on that node and still assert the text is `mess-harness` (or, in the HMR test, the updated string). Aria snapshots under `snapshots/web/` were updated to `mess-harness Preview`.
+
+## 8. Sign-in dialog
+
+Was: title "Get started", description leading with a DeepSeek account, primary button "Sign in", secondary "Add API Key".
+
+Is: title `mess-harness` (no DeepSeek mark in the window title), description leads with adding a provider API key, primary button "Add API Key", secondary "Sign in with a DeepSeek account" (the account sign-in stays as a provider option). Timeout, waiting, and error states still use Cancel / Retry as before. Desktop onboarding copy is unchanged (Desktop is not shipped).
 
 ## Left as upstream on purpose
 
 - Package scope `@deepseek-ai/*`, command `dsh`, variables `DSH_*`, build profile names. Renaming them would touch thousands of files and make every sync a conflict.
-- The hero headline "Into the Unknown" (about ten upstream end-to-end tests assert it).
 - `README.md` and docs inside `packages/*` that describe upstream telemetry defaults (they carry translation-pairing records).
-- DeepSeek as a model provider, the DeepSeek sign-in and the "Get started" dialog.
-- `.github/workflows`, Desktop app and Desktop auto-update.
+- DeepSeek as a model provider, including the account sign-in itself (it is a secondary action in the dialog, not the window title).
+- `.github/workflows` (GitHub Actions stay disabled until we have our own CI), Desktop app and Desktop auto-update.
+- First-run welcome body is English in the seven non-Russian locales, Russian in `ru`.
+- External pull requests: open an issue first (`CONTRIBUTING.md`).
