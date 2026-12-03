@@ -1,1 +1,1 @@
-开始使用登录 DeepSeek 账号，或添加 API Key，即可开始使用。你的项目和文件保存在本地。添加 API Key登录
+mess-harness添加提供方 API Key 即可开始。你的项目和文件保存在本机。如果你使用 DeepSeek 作为提供方，也可以登录其账号。使用 DeepSeek 账号登录添加 API Key

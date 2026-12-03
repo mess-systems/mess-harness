@@ -172,11 +172,11 @@ it('keeps an outstanding start open until the request settles', async () => {
   const pending = Promise.withResolvers<undefined>()
   props.start.mockReturnValueOnce(pending.promise)
   render(<SignInDialog {...props} />)
-  fireEvent.click(screen.getByRole('button', { name: en.signIn }))
+  fireEvent.click(screen.getByRole('button', { name: en.loginSignIn }))
   fireEvent.click(screen.getByRole('button', { name: en.close }))
   expect(props.close).not.toHaveBeenCalled()
   await act(async () => { pending.resolve(undefined); await pending.promise })
-  expect(screen.getByRole('button', { name: en.signIn }).hasAttribute('disabled')).toBe(false)
+  expect(screen.getByRole('button', { name: en.loginSignIn }).hasAttribute('disabled')).toBe(false)
 })
 
 // Workspace login remains outside native welcome analytics even if a caller forwards a sender.
@@ -185,7 +185,7 @@ it('does not report workspace login views or login choices', async () => {
   const props = { ...dialogProps(null), track }
   const view = render(<SignInDialog {...props} />)
   view.rerender(<SignInDialog {...props} colorScheme="light" />)
-  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.signIn })) })
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.loginSignIn })) })
   expect(props.start).toHaveBeenCalledOnce()
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.addApiKey })) })
   expect(props.useApiKey).toHaveBeenCalledOnce()

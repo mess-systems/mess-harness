@@ -1,1 +1,1 @@
-Get startedSign in to your DeepSeek account or add an API Key to get started. Your projects and files are stored locally.Add API KeySign in
+mess-harnessAdd a provider API key to start. Your projects and files stay on this machine. You can also sign in with a DeepSeek account if you use that provider.Sign in with a DeepSeek accountAdd API Key
