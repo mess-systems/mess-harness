@@ -53,7 +53,7 @@ Was: "Into the Unknown" (and the eight locale translations). Is: `mess-harness` 
 
 Was: title "Get started", description leading with a DeepSeek account, primary button "Sign in", secondary "Add API Key".
 
-Is: title `mess-harness` (no DeepSeek mark in the window title), description leads with adding a provider API key, primary button "Add API Key", secondary "Sign in with a DeepSeek account" (the account sign-in stays as a provider option). Timeout, waiting, and error states still use Cancel / Retry as before. Desktop onboarding copy is unchanged (Desktop is not shipped).
+Is: title `mess-harness` (no DeepSeek mark in the window title), description leads with adding a provider API key, primary button "Add API Key", secondary "Sign in with a DeepSeek account" (the account sign-in stays as a provider option). Timeout, waiting, and error states still use Cancel / Retry as before. The dialog is 480px wide so the longer secondary label stays on one line. Desktop onboarding copy is unchanged (Desktop is not shipped).
 
 ## Left as upstream on purpose
 
