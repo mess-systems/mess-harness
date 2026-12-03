@@ -56,7 +56,9 @@ it.each([false, true])('retains the mounted application across WebSocket recover
     await writeComposerDraft(page, composer, draft)
     await expect.poll(() => sessionBaselines).toBeGreaterThan(0)
   } else {
-    await page.getByText('Into the Unknown', { exact: true }).waitFor({ timeout: 20_000 })
+    const headline = page.getByTestId('hero-headline')
+    await headline.waitFor({ timeout: 20_000 })
+    expect(await headline.textContent()).toBe('mess-harness')
   }
   await expect.poll(() => readyFrames).toBeGreaterThan(0)
   const root = await page.locator('[data-slot="root"]').elementHandle()
@@ -85,5 +87,8 @@ it.each([false, true])('retains the mounted application across WebSocket recover
   }
 
   expect(navigations).toBe(0)
-  if (!activeSession) expect(await page.getByText('Into the Unknown', { exact: true }).isVisible()).toBe(true)
+  if (!activeSession) {
+    expect(await page.getByTestId('hero-headline').textContent()).toBe('mess-harness')
+    expect(await page.getByTestId('hero-headline').isVisible()).toBe(true)
+  }
 })
