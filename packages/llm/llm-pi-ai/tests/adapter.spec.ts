@@ -11,6 +11,7 @@ import type {
 } from '@deepseek-ai/dsh-attachment'
 import LlmRuntime, { createToolResultMessage, createUserMessage, CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, offloadedImageText, type ReasoningEffortId, requestImageHandleText, textOnlyImageText, userAgent } from '@deepseek-ai/dsh-llm'
 import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
+import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
 import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
@@ -152,6 +153,35 @@ describe('PiAiAdapter provider routing', () => {
     expect(chunks.length).toBeGreaterThan(0)
     expect(first.requests).toHaveLength(1)
     expect(second.requests).toHaveLength(0)
+  })
+
+  it('separates nested Mistral thinking from visible streaming text', async () => {
+    const frame = (content: unknown) => JSON.stringify({ choices: [{ index: 0, delta: { content } }] })
+    const server = await mockServer([{ events: [
+      frame([{ type: 'thinking', thinking: [{ type: 'text', text: 'first' }, { type: 'thinking', thinking: [' step'] }] }]),
+      frame([{ type: 'reasoning', reasoning: ' done' }, { type: 'text', text: 'Hello' }, { type: 'image' }]),
+      frame('!'), ...textEvents.slice(2),
+    ] }])
+    const ctx = await harness(server.url, { api: 'openai-completions' })
+    const result = await assemble(ctx, { model: 'deepseek-flash', messages: [] })
+    expect(result.message.content).toMatchObject([
+      { type: 'reasoning', text: 'first step done' }, { type: 'text', text: 'Hello!' },
+    ])
+  })
+
+  it.each(['json', 'sse'])('extracts only visible title text from structured %s completions', async (format) => {
+    const content = [
+      { type: 'thinking', thinking: [{ type: 'text', text: 'private' }] },
+      { type: 'text', text: 'Session ' }, { type: 'text', text: 'title' },
+    ]
+    const choice = { index: 0, finish_reason: 'stop' }
+    const server = await mockServer([format === 'json'
+      ? { body: JSON.stringify({ choices: [{ ...choice, message: { role: 'assistant', content } }] }) }
+      : { events: [JSON.stringify({ choices: [{ ...choice, delta: { content } }] }), '[DONE]'] }])
+    const ctx = await harness(server.url, { api: 'openai-completions' })
+    const result = await assemble(ctx, { model: 'deepseek-flash', purpose: 'session-title', messages: [] })
+    expect(extractTextContent(result.message.content, { separator: ' ' })).toBe('Session title')
+    expect(result.message.content[0]).toMatchObject({ type: 'reasoning', text: 'private' })
   })
 
   it('omits store on strict chat gateways and attributes each request independently', async () => {
