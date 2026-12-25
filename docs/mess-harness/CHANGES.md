@@ -1,6 +1,6 @@
 # Changes against upstream
 
-Base: `841f76d3c51966375ebed9b25512ebce4ac02079` (`dsh-v0.2.3-alpha.3`). Each group is its own commit, so `git log --oneline 841f76d3c5..main` is the full list.
+Original base: `841f76d3c51966375ebed9b25512ebce4ac02079` (`dsh-v0.2.3-alpha.3`). Each group is its own commit, so `git log --oneline 841f76d3c5..main` is the full list.
 
 ## 1. Telemetry is opt-in
 
@@ -53,13 +53,21 @@ Was: "Into the Unknown" (and the eight locale translations). Is: `mess-harness` 
 
 Was: title "Get started", description leading with a DeepSeek account, primary button "Sign in", secondary "Add API Key".
 
-Is: title `mess-harness` (no DeepSeek mark in the window title), description leads with adding a provider API key, primary button "Add API Key", secondary "Sign in with a DeepSeek account" (the account sign-in stays as a provider option). Timeout, waiting, and error states still use Cancel / Retry as before. The dialog is 480px wide so the longer secondary label stays on one line. Desktop onboarding copy is unchanged (Desktop is not shipped).
+Is: title `mess-harness` (no DeepSeek mark in the window title), description leads with adding a provider API key, primary button "Add API Key", secondary "Sign in with a DeepSeek account" (the account sign-in stays as a provider option). Timeout, waiting, and error states still use Cancel / Retry as before. The dialog is 480px wide so the longer secondary label stays on one line. The Desktop welcome screen also presents the API key action first.
+
+## 9. Linux desktop and upstream 0.4
+
+Merged [upstream master at e018ed8b99](https://github.com/deepseek-ai/deepseek-harness/commit/e018ed8b99eca2bef24dcd5299146e4e9ab002c4) (0.4.0-alpha.1). The merge preserves the provider-first dialog, eight locales, headline slot, opt-in telemetry and the new tool registry checks.
+
+On Linux x86_64, `pnpm run package:desktop:linux` builds the unsigned Electron AppImage and `linux-unpacked` in `apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/`. The native shell selects Wayland when available and X11 otherwise. An explicit `--ozone-platform` takes precedence. The welcome screen, window, menus, CLI launcher and desktop entry use Mess Harness branding. The icon comes from [mess.systems brand assets](https://github.com/mess-systems/brand).
+
+For a local installation without FUSE, run `apps/desktop/scripts/install-linux-local.sh` after packaging. It links the unpacked application into `~/.local/bin` and installs a per-user desktop entry. It leaves the existing dsh command alone. Sessions and settings use the CLI home. Use the bundled CLI for the desktop plugin profile.
 
 ## Left as upstream on purpose
 
 - Package scope `@deepseek-ai/*`, command `dsh`, variables `DSH_*`, build profile names. Renaming them would touch thousands of files and make every sync a conflict.
 - `README.md` and docs inside `packages/*` that describe upstream telemetry defaults (they carry translation-pairing records).
 - DeepSeek as a model provider, including the account sign-in itself (it is a secondary action in the dialog, not the window title).
-- `.github/workflows` (GitHub Actions stay disabled until we have our own CI), Desktop app and Desktop auto-update.
+- `.github/workflows` (GitHub Actions stay disabled until we have our own CI) and Desktop auto-update.
 - First-run welcome body is English in the seven non-Russian locales, Russian in `ru`.
 - External pull requests: open an issue first (`CONTRIBUTING.md`).
