@@ -159,7 +159,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.CONTROL_REF }}
           path: control
@@ -171,7 +171,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash control/scripts/review-workbench/target.sh
 
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.target.outputs.head }}
           path: candidate
@@ -240,7 +240,7 @@ jobs:
       pull-requests: write
     steps:
       # The writer never checks out the candidate, installs its dependencies, or runs its HTML.
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.CONTROL_REF }}
           persist-credentials: false
