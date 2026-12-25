@@ -44,7 +44,7 @@ import type {
 import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
-import { fetchChatCompletion, normalizeChatContent } from './chat-content.ts'
+import { fetchChatCompletion, normalizeChatContent, prepareGatewayPayload } from './chat-content.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
 import { resolveImageRequestBudget } from './image-policy.ts'
@@ -501,10 +501,7 @@ export class PiAiAdapter extends LlmAdapter {
         signal: watchdog.signal,
         headers,
         ...model.api === 'openai-completions' ? { fetch: fetchChatCompletion, onProviderStreamEvent: normalizeChatContent } : {},
-        // pi-ai infers supportsStore for unknown gateways. Strict servers reject even store=false.
-        ...compatible ? { onPayload(payload: unknown) {
-          if (payload && typeof payload === 'object') Reflect.deleteProperty(payload, 'store')
-        } } : {},
+        ...compatible ? { onPayload: prepareGatewayPayload } : {},
       })
       const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => lastResponse)
       const iterator = chunks[Symbol.asyncIterator]()

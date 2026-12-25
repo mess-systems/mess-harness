@@ -1,6 +1,28 @@
-/** Mistral can mix reasoning and visible text in one Chat Completions content array. */
+import type { Api, Model } from '@earendil-works/pi-ai'
+
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Apply gateway compatibility after pi-ai has restored reasoning fields from replay signatures.
+ * Only the serialized request changes. A shared gateway can route both Mistral and DeepSeek.
+ */
+export function prepareGatewayPayload(payload: unknown, model: Model<Api>): void {
+  if (!record(payload)) return
+  delete payload.store
+  if (!Array.isArray(payload.messages)) return
+
+  const mistral = /(?:^|\/)mistral/i.test(model.id)
+  const deepseek = /(?:^|\/)deepseek(?:[-_.:/]|$)/i.test(model.id)
+    || model.provider === 'deepseek' || URL.parse(model.baseUrl)?.hostname === 'api.deepseek.com'
+  const requiresHistory = model.compat && 'requiresReasoningContentOnAssistantMessages' in model.compat
+    && model.compat.requiresReasoningContentOnAssistantMessages
+  if (!mistral && (deepseek || requiresHistory)) return
+
+  for (const message of payload.messages) {
+    if (record(message) && message.role === 'assistant') delete message.reasoning_content
+  }
 }
 
 function thinkingText(value: unknown): string {
