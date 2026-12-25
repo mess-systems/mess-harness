@@ -1,6 +1,6 @@
-DeepSeek Harness
-DeepSeek Harness
-Welcome to DeepSeek Harness
+Mess Harness
+Mess Harness
+Welcome to Mess Harness
 Build potential. Explore intelligence.
-Sign in
 Add API Key
+Sign in with a DeepSeek account

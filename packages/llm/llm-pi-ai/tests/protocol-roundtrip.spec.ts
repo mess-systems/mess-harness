@@ -116,6 +116,75 @@ const pairs: { a: Api; b: Api | 'deepseek-messages' }[] = [
   ...apis.map(a => ({ a, b: 'deepseek-messages' as const })),
 ]
 
+it.each([
+  { model: 'mistral/mistral-5-0-flash', replay: false },
+  { model: 'mistral-large', replay: false, requiresHistory: true },
+  { model: 'strict-chat', replay: false },
+  { model: 'deepseek/deepseek-v4-flash', replay: true },
+  { model: 'custom-reasoner', replay: true, requiresHistory: true },
+])('sends only supported assistant history on turn two for $model', async ({ model, replay, requiresHistory }) => {
+  vi.stubEnv('PROTOCOL_ROUNDTRIP_KEY', 'fixture-key')
+  const delta = model.startsWith('mistral') ? { content: [
+    { type: 'thinking', thinking: [{ type: 'text', text: 'private thought' }] },
+    { type: 'text', text: 'visible answer' },
+  ] } : { reasoning_content: 'private thought', content: 'visible answer' }
+  const server = await mockServer([{ events: [
+    JSON.stringify({ choices: [{ index: 0, delta, finish_reason: 'stop' }] }), '[DONE]',
+  ] }, { events: frames('openai-completions') }])
+  const ctx = new Context()
+  contexts.push(ctx)
+  await ctx.plugin(LlmRuntime)
+  await ctx.plugin(LlmPiAi, { providers: { gateway: {
+    api: 'openai-completions', baseURL: server.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', models: [{ id: model }],
+    ...requiresHistory ? { compat: { requiresReasoningContentOnAssistantMessages: true } } : {},
+  } } })
+  const prompt = createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Continue.' }] })
+  const options = { provider: 'gateway', model }
+  const first = await assemble(ctx, { ...options, messages: [prompt] })
+  expect(first.message.content[0]).toMatchObject({ type: 'reasoning', text: 'private thought' })
+  const saved = JSON.stringify([prompt, first.message])
+  const history = JSON.parse(saved) as Message[]
+  await assemble(ctx, { ...options, messages: [...history, prompt] })
+  expect(JSON.stringify(history)).toBe(saved)
+  const messages = wireHistory(server.requests[1], 'openai-completions')
+  const assistant = messages.find(message => (message as { role: string }).role === 'assistant')
+  expect(assistant).toMatchObject({ content: 'visible answer' })
+  if (replay) expect(assistant).toHaveProperty('reasoning_content', 'private thought')
+  else {
+    expect(assistant).not.toHaveProperty('reasoning_content')
+    expect(JSON.stringify(messages)).not.toContain('private thought')
+  }
+})
+
+it('replays indexed reasoning details after a signature-only Chat Completions delta', async () => {
+  vi.stubEnv('PROTOCOL_ROUNDTRIP_KEY', 'fixture-key')
+  const detail = { type: 'reasoning.text', format: 'anthropic-claude-v1' }
+  const signed = [
+    { ...detail, index: 0, signature: 'signature-zero' },
+    { ...detail, index: 1, text: 'Checking.', signature: 'signature-one' },
+  ]
+  const source = await mockServer([{ events: [
+    ...signed.map(entry => JSON.stringify({ choices: [{ index: 0, delta: { reasoning_details: [entry] } }] })),
+    ...frames('openai-completions'),
+  ] }, { events: frames('openai-completions') }])
+  const ctx = new Context()
+  contexts.push(ctx)
+  await ctx.plugin(LlmRuntime)
+  await ctx.plugin(LlmPiAi, { providers: {
+    gateway: { api: 'openai-completions', baseURL: source.url, apiKeyEnv: 'PROTOCOL_ROUNDTRIP_KEY', models: [{ id: 'model' }] },
+  } })
+  const prompt = createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Check.' }] })
+  const options = { provider: 'gateway', model: 'model' }
+  const first = await assemble(ctx, { ...options, messages: [prompt] })
+  expect(first.finish).toEqual({ kind: 'stop' })
+  const history = JSON.parse(JSON.stringify([prompt, first.message])) as Message[]
+  const second = await assemble(ctx, { ...options, messages: [...history, prompt] })
+  expect(second.finish).toEqual({ kind: 'stop' })
+  expect(wireHistory(source.requests[1], 'openai-completions')).toContainEqual(expect.objectContaining({
+    role: 'assistant', reasoning_details: [{ ...signed[0], text: '' }, signed[1]],
+  }))
+})
+
 describe('protocol history round trips', () => {
   it.each(pairs)('$a → $b → $a preserves saved content and restores native replay', async ({ a, b }) => {
     vi.stubEnv('PROTOCOL_ROUNDTRIP_KEY', 'test-key')
