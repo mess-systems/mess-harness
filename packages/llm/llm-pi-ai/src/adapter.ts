@@ -484,6 +484,13 @@ export class PiAiAdapter extends LlmAdapter {
       // The last response decides: pi-ai reports each one, and a call it
       // resends ends on the response to the request it sent last.
       let lastResponse: ProviderResponse | undefined
+      const headers = requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders)
+      const compatible = model.api === 'openai-completions' && URL.parse(model.baseUrl)?.origin !== 'https://api.openai.com'
+      if (compatible && profile.baseURL !== undefined) {
+        if (options.sessionId !== undefined) headers['x-session-id'] = String(options.sessionId)
+        const user = process.env.MESS_HARNESS_USER_ID || process.env.LANGFUSE_USER_ID
+        if (user && /^[\x20-\x7e]+$/u.test(user)) headers['x-user-id'] ??= user
+      }
       const events = snapshot.models.streamSimple(model, context, {
         ...profileOptions(profile, reasoning, apiKey),
         onResponse: (response) => { lastResponse = response },
@@ -491,7 +498,11 @@ export class PiAiAdapter extends LlmAdapter {
         ...options.maxTokens === undefined ? {} : { maxTokens: options.maxTokens },
         ...options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) },
         signal: watchdog.signal,
-        headers: requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders),
+        headers,
+        // pi-ai infers supportsStore for unknown gateways. Strict servers reject even store=false.
+        ...compatible ? { onPayload(payload: unknown) {
+          if (payload && typeof payload === 'object') Reflect.deleteProperty(payload, 'store')
+        } } : {},
       })
       const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => lastResponse)
       const iterator = chunks[Symbol.asyncIterator]()

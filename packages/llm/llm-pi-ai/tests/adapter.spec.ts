@@ -154,6 +154,24 @@ describe('PiAiAdapter provider routing', () => {
     expect(second.requests).toHaveLength(0)
   })
 
+  it('omits store on strict chat gateways and attributes each request independently', async () => {
+    vi.stubEnv('MESS_HARNESS_USER_ID', 'test-user')
+    const server = await mockServer([{ events: textEvents }, { events: textEvents }])
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    await ctx.plugin(LlmPiAi, { providers: { gateway: {
+      apiKeyEnv: 'PI_TEST_KEY', api: 'openai-completions', baseURL: server.url,
+      compat: { supportsStore: true }, models: [{ id: 'strict' }],
+    } } })
+    for (const sessionId of ['first', 'second']) {
+      await assemble(ctx, { provider: 'gateway', model: 'strict', messages: [], sessionId: sessionId as never })
+    }
+    expect(server.paths).toEqual(['/chat/completions', '/chat/completions'])
+    expect(server.headers.map(row => row['x-session-id'])).toEqual(['first', 'second'])
+    expect(server.headers[0]?.['x-user-id']).toBe('test-user')
+    for (const request of server.requests) expect(request).not.toHaveProperty('store')
+  })
+
   it('merges profile headers with Harness attribution winning', async () => {
     const server = await mockServer([{ events: textEvents }])
     const ctx = await harness(server.url, {

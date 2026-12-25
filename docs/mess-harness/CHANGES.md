@@ -71,3 +71,28 @@ For a local installation without FUSE, run `apps/desktop/scripts/install-linux-l
 - `.github/workflows` (GitHub Actions stay disabled until we have our own CI) and Desktop auto-update.
 - First-run welcome body is English in the seven non-Russian locales, Russian in `ru`.
 - External pull requests: open an issue first (`CONTRIBUTING.md`).
+
+## Linux, custom gateways and optional Langfuse traces
+
+The Linux launcher fills unset NODE_EXTRA_CA_CERTS and SSL_CERT_FILE from the system trust bundle.
+New workspaces use ~/Documents/mess-harness/default-workspace. Registered paths stay in place.
+Custom Chat Completions endpoints omit the OpenAI store field. An explicit base URL gets
+x-session-id when a session is available. A configured x-user-id wins over MESS_HARNESS_USER_ID,
+which wins over LANGFUSE_USER_ID. Attribution works independently of tracing.
+
+Fully quit the desktop app first. Inject LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY into
+the environment from your local secret manager. Replace the example origin with your trusted
+Langfuse HTTPS origin and choose a pseudonymous user ID.
+
+```sh
+export LANGFUSE_BASE_URL=https://example.com
+export LANGFUSE_USER_ID=local-user
+export MESS_HARNESS_TRACING=1
+mess-harness
+```
+
+The app posts OTLP Protobuf to /api/public/otel/v1/traces. A nonempty DSH_TELEMETRY_DISABLED
+disables export. Spans include model usage and up to 2,048 characters per preview of visible
+messages, tool arguments and results. Filtering cannot detect every secret. Enable only for
+sessions whose content may be sent to this project. Overload, shutdown or transport errors
+can drop spans. Unset MESS_HARNESS_TRACING and restart to stop exporting.

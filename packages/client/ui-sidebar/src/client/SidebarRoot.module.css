@@ -333,14 +333,19 @@
   white-space: nowrap;
 }
 
+.brandIdentity:has(.localBuildBrand),
+.brandName:has(.localBuildBrand) {
+  height: 32px;
+}
+
 .localBuildBrand {
   flex: none;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1px;
-  height: 24px;
+  gap: 2px;
+  height: 30px;
   white-space: nowrap;
 }
 
@@ -427,15 +432,17 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 10px;
-  padding: 0 3px;
-  border-radius: 2px;
-  color: var(--dsw-alias-label-primary-inverted);
-  background: var(--dsw-alias-label-primary);
+  box-sizing: border-box;
+  height: 15px;
+  padding: 0 5px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-interactive-bg-hover);
   font-family: var(--ds-font-family-code);
-  font-size: 6px;
+  font-size: 9px;
   font-weight: 500;
-  line-height: 10px;
+  line-height: 13px;
   white-space: nowrap;
 }
 

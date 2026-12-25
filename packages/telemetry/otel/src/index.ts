@@ -2,6 +2,7 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type { Session } from '@deepseek-ai/dsh-session'
+import { installLangfuse } from './langfuse.ts'
 import { EventLogReporter, type EventLogOptions } from './event-log.ts'
 import { ExecutionEnvironmentCollector } from './execution-environment.ts'
 import { SessionLogReporter, type SessionLogOptions } from './session-log.ts'
@@ -37,6 +38,7 @@ export default class OTel extends Service {
 
   constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'otel')
+    installLangfuse(ctx)
     this.executionEnvironment = new ExecutionEnvironmentCollector(ctx, config)
   }
 
