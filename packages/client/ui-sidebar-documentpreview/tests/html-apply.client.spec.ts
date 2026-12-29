@@ -7,12 +7,13 @@ import { sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { apply, HTML_BODY_ID, htmlBodyDefinition } from '../src/client/html/index.ts'
 import { HtmlBody } from '../src/client/html/HtmlBody.tsx'
+import { VisualPreview } from '../src/client/html/VisualPreview.tsx'
 import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/html/locales.ts'
 import type { HtmlBodyProps } from '../src/client/html/HtmlBody.tsx'
 
 type Registration = {
   name: string
-  key: string
+  key?: string
   locale: string
   inject: () => Pick<HtmlBodyProps, 'readRelated'>
 }
@@ -40,8 +41,9 @@ describe('HTML registration', () => {
     const readRelated = vi.fn(async () => byteResult())
     ctx.provide('remote', { workspaceFiles: { readBytes: readRelated } } as never)
     const register = vi.fn((options: Registration, body: unknown) => {
-      bodies.set(options.key, body)
-      return () => { bodies.delete(options.key) }
+      const id = options.key ?? options.name
+      bodies.set(id, body)
+      return () => { bodies.delete(id) }
     })
     ctx.provide('documentPreviews', registry)
     ctx.provide('slots', { inject: (_key: string, callback: () => () => void) => callback(), register } as never)
@@ -55,7 +57,10 @@ describe('HTML registration', () => {
     expect(registry.candidates('INDEX.HTM').map(entry => entry.id)).toEqual([HTML_BODY_ID])
     expect(registry.getSnapshot()[0]?.title()).toBe(en.title)
     expect(dictionaries.get('documentHtml')).toEqual({ zh, en, ja, es, fr, de, ru, pt })
-    expect(register).toHaveBeenCalledOnce()
+    expect(register).toHaveBeenCalledTimes(2)
+    expect(register).toHaveBeenCalledWith({
+      name: 'tool.visual.preview', locale: 'documentHtml', priority: 100,
+    }, VisualPreview)
     const registration = register.mock.calls[0]?.[0]
     expect(registration).toMatchObject({ name: 'sidebar.right.tab.document', key: HTML_BODY_ID, locale: 'documentHtml' })
     expect(register.mock.calls[0]?.[1]).toBe(HtmlBody)

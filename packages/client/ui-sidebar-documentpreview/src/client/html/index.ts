@@ -26,9 +26,6 @@ export function htmlBodyDefinition(title: () => string): DocumentPreviewDefiniti
  * @param ctx - owning plugin context.
  */
 export function apply(ctx: Context): void {
-  ctx.slots.inject('tool.visual.preview', () => ctx.slots.register({
-    name: 'tool.visual.preview', locale: 'documentHtml', priority: 100,
-  }, VisualPreview))
   const t = ctx.locale.bind('documentHtml')
   ctx.effect(() => ctx.locale.register('documentHtml', { zh, en, ja, es, fr, de, ru, pt }))
   ctx.effect(() => ctx.documentPreviews.register(htmlBodyDefinition(() => t('title'))))
@@ -44,4 +41,7 @@ export function apply(ctx: Context): void {
       }),
     }, HtmlBody,
   )))
+  ctx.effect(() => ctx.slots.inject('tool.visual.preview', () => ctx.slots.register({
+    name: 'tool.visual.preview', locale: 'documentHtml', priority: 100,
+  }, VisualPreview)))
 }

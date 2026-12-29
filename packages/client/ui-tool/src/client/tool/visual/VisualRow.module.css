@@ -23,16 +23,21 @@
   min-height: 32px;
   padding: 4px 12px;
   background: var(--dsw-alias-bg-layer-1);
-  border: 1px solid var(--dsw-alias-border-secondary, currentColor);
+  border: 0.5px solid var(--dsw-alias-border-secondary, currentColor);
   border-radius: var(--dsw-radius-md);
   text-decoration: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.controls :is(button, a):hover { color: var(--dsw-alias-label-primary); }
+@media (hover: hover) {
+  .controls :is(button, a):hover { color: var(--dsw-alias-label-primary); }
+}
 .controls button:disabled { opacity: .5; cursor: default; }
 .card summary { cursor: pointer; }
-.card :is(button, a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.card :is(button, a, summary):focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
 .steps { display: grid; gap: 8px; }
 .controls iframe { width: 100%; height: min(420px, 60vh); border: 0; }
