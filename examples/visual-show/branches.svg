@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="heading desc">
+  <title id="heading">Two worktrees share one history</title>
+  <desc id="desc">Two branches start at one commit. Each worktree keeps its edits separate. Only a reviewed commit returns to main.</desc>
+  <style>
+    svg { color-scheme: light dark; --paper:#FAF9F6; --ink:#111418; --quiet:#59636E; --line:#9AA4AF; --signal:#B5341A; --pulse:#E5482D }
+    @media (prefers-color-scheme:dark) {
+      svg { --paper:#111418; --ink:#FAF9F6; --quiet:#D8DEE4; --line:#818B98; --signal:#FF7A5C; --pulse:#FF7A5C }
+    }
+    text { font: 500 22px "IBM Plex Sans",system-ui,sans-serif; fill:var(--ink) }
+    .headline { font-size:34px; font-weight:600; letter-spacing:-.9px }
+    .note { font-size:18px; fill:var(--quiet) }
+    .rail { fill:none; stroke:var(--line); stroke-width:3; stroke-linecap:round }
+    .moving { stroke:var(--pulse); stroke-width:5; stroke-dasharray:50 950; stroke-dashoffset:50; animation: travel 5s ease-in-out infinite }
+    .point { fill:var(--paper); stroke:var(--ink); stroke-width:3 }
+    @keyframes travel { 0%,8% { stroke-dashoffset:50 } 85%,100% { stroke-dashoffset:-1000 } }
+    @media (prefers-reduced-motion:reduce) { .moving { animation:none; stroke-width:3; stroke-dasharray:1000 0; stroke-dashoffset:0 } }
+  </style>
+  <rect width="960" height="400" fill="var(--paper)"/>
+  <text class="headline" x="48" y="61">Two worktrees share one history</text>
+  <path class="rail" d="M58 230 H902"/>
+  <path class="rail" d="M190 230 C264 230 259 151 332 151 H628 C701 151 696 230 770 230 M190 230 C264 230 259 309 332 309 H628"/>
+  <path class="rail moving" pathLength="1000" d="M58 230 H190 C264 230 259 151 332 151 H628 C701 151 696 230 770 230 H902"/>
+  <g class="point">
+    <circle cx="58" cy="230" r="6"/><circle cx="190" cy="230" r="8"/>
+    <circle cx="332" cy="151" r="7"/><circle cx="480" cy="151" r="7"/>
+    <circle cx="332" cy="309" r="7"/><circle cx="480" cy="309" r="7"/><circle cx="628" cy="309" r="7"/>
+    <circle cx="902" cy="230" r="6"/>
+  </g>
+  <g fill="var(--pulse)"><circle cx="628" cy="151" r="9"/><circle cx="770" cy="230" r="9"/></g>
+  <text x="48" y="205">main</text>
+  <text x="154" y="270" text-anchor="middle" class="note">Shared commit</text>
+  <text x="322" y="125">Worktree A</text>
+  <text x="628" y="125" text-anchor="middle" style="fill:var(--signal)">Reviewed</text>
+  <text x="770" y="270" text-anchor="middle" class="note">Merged</text>
+  <text x="322" y="354">Worktree B</text>
+  <text x="628" y="354" text-anchor="middle" class="note">Still in progress</text>
+</svg>

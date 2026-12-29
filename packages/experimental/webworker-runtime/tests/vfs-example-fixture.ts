@@ -234,6 +234,9 @@ function tasksReadResult(): string {
   return `<path>data/tasks.json</path>\n<type>file</type>\n<content>\n${lines.map((text, index) => `${String(index + 1)}: ${text}`).join('\n')}\n\n(End of file - total ${String(lines.length)} lines)\n</content>`
 }
 
+const visualSource = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="90" viewBox="0 0 360 90"><rect width="360" height="90" fill="#FAF9F6"/><path d="M48 45H312" stroke="#59636E" stroke-width="2"/><circle cx="48" cy="45" r="9" fill="#111418"/><circle cx="312" cy="45" r="12" fill="#E5482D"/></svg>\n'
+const visual = { version: 1, kind: 'svg', title: 'Connection', source: 'path.svg', poster: 'path.svg', alt: 'Two connected points.', sources: [] }
+
 function galleryCalls(): GalleryCall[] {
   const read = readResult()
   return [
@@ -334,6 +337,13 @@ function galleryCalls(): GalleryCall[] {
         truncated: false,
         answer: 'Browser workers can host deterministic in-memory filesystems.',
       },
+    },
+    {
+      id: 'preview-visual',
+      name: 'visual_show',
+      args: visual,
+      result: 'Displayed Connection. Two connected points.',
+      meta: { ...visual, sourceText: '', posterBase64: Buffer.from(visualSource).toString('base64') },
     },
     {
       id: 'preview-todo',
@@ -833,6 +843,7 @@ export function buildVfsExampleFiles(): ReadonlyMap<string, string> {
   }, null, 2)}\n`
   return new Map([
     ['workspace/PREVIEW.md', PREVIEW_GUIDE],
+    ['workspace/path.svg', visualSource],
     ['workspace/src/preview.ts', PREVIEW_SOURCE],
     ['workspace/data/tasks.json', TASKS],
     ['workspace/.agents/skills/preview-tour/SKILL.md', SKILL],

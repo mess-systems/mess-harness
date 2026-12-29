@@ -23,8 +23,13 @@ import {
   type WorkspaceManifest,
 } from './check-workspace-constraints.ts'
 
-it('requires each credential package to point to the repository that owns its source', () => {
-  for (const dir of ['packages/credentials/tool-secrets', 'packages/credentials/credentials-openbao', 'packages/credentials/credentials']) {
+it('requires fork plugins and upstream packages to point to the repositories that own their source', () => {
+  for (const dir of [
+    'packages/credentials/tool-secrets',
+    'packages/credentials/credentials-openbao',
+    'packages/deliverables/tool-visual-show',
+    'packages/credentials/credentials',
+  ]) {
     const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
     expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
     const url = !dir.endsWith('/credentials')

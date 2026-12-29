@@ -197,7 +197,7 @@ describe('WebWorker preview VFS example', () => {
 
     const tools = events.flatMap(event => event.type === 'tool/call' ? [event.data.name] : [])
     expect(new Set(tools)).toEqual(new Set([
-      'read', 'write', 'bash', 'pwsh', 'glob', 'grep', 'web_search', 'todo_write', 'subagent', 'subagent_fork',
+      'read', 'write', 'bash', 'pwsh', 'glob', 'grep', 'web_search', 'visual_show', 'todo_write', 'subagent', 'subagent_fork',
     ]))
     // The shell samples: pwsh calls without a description, and foreground commands moved to background jobs.
     const shellCalls = events.flatMap(event => event.type === 'tool/call' && /^preview-(pwsh|bash-promoted)/u.test(event.data.callId)

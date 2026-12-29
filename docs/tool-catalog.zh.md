@@ -31,6 +31,7 @@
 | `@deepseek-ai/dsh-tool-secrets` | `list_secrets`、`run_with_secret` | `ctx.tools`、`ctx.credentials or ctx.openbao`、`ctx.shell`、`ctx.workingDirectory`、`ctx.approval for commands` | `tool/call`、`approval/asked and approval/decided for commands`、`tool/result` | - | 默认禁用。使用本地凭据或显式配置的 OpenBao KV v2 字段。每次执行命令都需要单次审批。 |
 | `@deepseek-ai/dsh-tool-bash` | `bash` | `ctx.workingDirectory`、`ctx.tools`、`ctx.shell`、`ctx.systemPrompt`、`ctx.shellEnv`、`ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`、`tool/result` | - | bash 工具是 bash 执行器 seam 面向模型的消费方。组合中有 job 注册表时，每次调用一启动就注册到通用 `ctx.jobs` 运行时，并通过 `job_*` 工具（来自 `@deepseek-ai/dsh-tool-jobs`）收集／停止；没有注册表或 `enableRunInBackground: false` 时，工具注册不带 `run_in_background` 参数的纯前台 schema。 |
 | `@deepseek-ai/dsh-tool-document` | `document_convert`、`document_recalculate`、`document_render` | `ctx.workingDirectory`、`ctx.tools`、`ctx.fs`、`ctx.agents`、`ctx.officeKit`、`ctx.attachments and ctx.llm for document_render` | `tool/call`、`tool/result with rendered image attachments`、`temporary converted files in the Office kit output store` | - | Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；上一次请求头已声明 Office 工具时继续保留。未安装 LibreOffice Kit 时，已声明工具的调用以 Office 服务的 unavailable 错误失败。 |
+| `@deepseek-ai/dsh-tool-visual-show` | `visual_show` | `ctx.workingDirectory`, `ctx.tools`, `ctx.fs` | `tool/call`, `tool/result with a visual snapshot` | - | 默认禁用。将源文件和预览图保存在 Session 中，便于离线查看。 |
 | `@deepseek-ai/dsh-tool-present` | `present` | `ctx.workingDirectory`、`ctx.tools`, `ctx.fs`, `ctx.agents` | `tool/call`, `deliverables/presented 在成功的最终结果之后`, `tool/result` | - | 交付归调用方 Session 所有；Web ui-deliverables 提供源文件打开与卡片。 |
 | `@deepseek-ai/dsh-tool-pwsh` | `pwsh` | `ctx.workingDirectory`、`ctx.tools`、`ctx.shell`、`ctx.systemPrompt`、`ctx.shellEnv`、`ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`、`tool/result` | - | pwsh 工具是 Windows 组合中 bash 执行器 seam 的 PowerShell 方言消费方（由 `@deepseek-ai/dsh-pwsh-local` 等 PowerShell 执行器为 `ctx.shell` 提供后端）；除沙箱接口外，它逐项对应 bash 工具调用。使用 `run_in_background` 的运行会注册到通用 `ctx.jobs` 运行时，并通过 `job_*` 工具收集／停止；托管的 `DSH_*` 环境来自 `@deepseek-ai/dsh-shell-env`。每次调用都在新进程中运行，不使用持久 PTY 会话。路径采用原生 `C:\...` 形式，变量采用 `$env:NAME`。 |
 | `@deepseek-ai/dsh-tool-cordis` | `cordis_inspect` | `ctx.tools`, `ctx.cordisInspect` | `tool/call`, `tool/result` | - | Desktop 标准模式、创造模式和 SDK profile 提供一个只读运行时检查工具。省略 query 获取 provider 目录；传入 query 查询已声明的方法。Cordis host runner 提供检查注册表；Client 查询需要已连接页面。持久化变更编写为组合包，再通过 plugin_manager 安装。 |
@@ -1116,6 +1117,72 @@ bash 工具是 bash 执行器 seam 面向模型的消费方。组合中有 job �
 来源： [`packages/document/tool-document/src/index.ts`](../packages/document/tool-document/src/index.ts)
 
 Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；上一次请求头已声明 Office 工具时继续保留。未安装 LibreOffice Kit 时，已声明工具的调用以 Office 服务的 unavailable 错误失败。
+
+<a id="deepseek-aidsh-tool-visual-show"></a>
+
+## `@deepseek-ai/dsh-tool-visual-show`
+
+### `visual_show`
+
+Show a finished visual in chat. Write the files in the session workspace first. Use svg for CSS-animated or static SVG, image for PNG, diagram for Mermaid with its rendered SVG, widget for the steps catalog, or html for a standalone sandbox preview. The source and poster are saved in history. Never include secrets.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "svg",
+        "image",
+        "diagram",
+        "widget",
+        "html"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "description": "Short display title."
+    },
+    "source": {
+      "type": "string",
+      "description": "Workspace-relative .svg, .png, .mmd, .json or .html source."
+    },
+    "poster": {
+      "type": "string",
+      "description": "Same path for SVG/PNG. Otherwise provide an offline poster. Render Mermaid to SVG first."
+    },
+    "alt": {
+      "type": "string",
+      "description": "Text equivalent, including the main takeaway."
+    },
+    "sources": {
+      "type": "array",
+      "description": "Source labels or citations, never fetched. Use [] for original work.",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "title",
+    "source",
+    "poster",
+    "alt",
+    "sources"
+  ]
+}
+```
+
+源码见 [`packages/deliverables/tool-visual-show/src/index.ts`](../packages/deliverables/tool-visual-show/src/index.ts)
+
+默认禁用。将源文件和预览图保存在 Session 中，便于离线查看。
 
 <a id="deepseek-aidsh-tool-present"></a>
 

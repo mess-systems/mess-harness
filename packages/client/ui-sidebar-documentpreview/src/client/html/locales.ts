@@ -1,5 +1,9 @@
 /** Locale-owned HTML implementation name and iframe status text. */
 export const zh = {
+  preview: '预览当前文件',
+  html: '预览 HTML',
+  run: '在隔离环境中运行 HTML',
+  close: '关闭 HTML',
   title: 'HTML',
   frame: 'HTML 文档预览',
   loading: '文档渲染中...',
@@ -11,6 +15,10 @@ export type HtmlPreviewKey = keyof typeof zh
 
 /** English dictionary with the same keys as the Chinese dictionary. */
 export const en = {
+  preview: 'Preview current file',
+  html: 'Preview HTML',
+  run: 'Run isolated HTML',
+  close: 'Close HTML',
   title: 'HTML',
   frame: 'HTML document preview',
   loading: 'Rendering document...',
@@ -26,6 +34,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  preview: '現在のファイルをプレビュー',
+  html: 'HTML をプレビュー',
+  run: '隔離して HTML を実行',
+  close: 'HTML を閉じる',
   'title': 'HTML',
   'frame': 'HTMLドキュメントのプレビュー',
   'loading': 'ドキュメントをレンダリング中...',
@@ -34,6 +46,10 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  preview: 'Ver archivo actual',
+  html: 'Ver HTML',
+  run: 'Ejecutar HTML aislado',
+  close: 'Cerrar HTML',
   title: 'HTML',
   frame: 'Vista previa del documento HTML',
   loading: 'Representando documento...',
@@ -42,6 +58,10 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  preview: 'Aperçu du fichier actuel',
+  html: 'Aperçu HTML',
+  run: 'Exécuter le HTML isolé',
+  close: 'Fermer le HTML',
   title: 'HTML',
   frame: 'Aperçu du document HTML',
   loading: 'Rendu du document...',
@@ -50,6 +70,10 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  preview: 'Aktuelle Datei anzeigen',
+  html: 'HTML-Vorschau',
+  run: 'HTML isoliert ausführen',
+  close: 'HTML schließen',
   title: 'HTML',
   frame: 'Vorschau des HTML-Dokuments',
   loading: 'Dokument wird gerendert...',
@@ -58,6 +82,10 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  preview: 'Открыть текущий файл',
+  html: 'Просмотр HTML',
+  run: 'Запустить HTML изолированно',
+  close: 'Закрыть HTML',
   title: 'HTML',
   frame: 'Предпросмотр HTML-документа',
   loading: 'Отрисовка документа…',
@@ -66,6 +94,10 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  preview: 'Visualizar arquivo atual',
+  html: 'Visualizar HTML',
+  run: 'Executar HTML isolado',
+  close: 'Fechar HTML',
   title: 'HTML',
   frame: 'Pré-visualização do documento HTML',
   loading: 'Renderizando documento...',

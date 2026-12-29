@@ -156,6 +156,41 @@ describe('keyed toolview hole through the real machinery', () => {
     }
   })
 
+  it('keeps the poster, inert source and step controls available without a sidebar', async () => {
+    const source = '<svg xmlns="http://www.w3.org/2000/svg"><script>window.untrusted = true</script></svg>'
+    const meta = {
+      version: 1, title: 'Saved figure', kind: 'svg', source: 'figure.svg', poster: 'figure.svg',
+      alt: 'Two paths', sources: ['Original figure'], sourceText: '', posterBase64: btoa(source),
+    }
+    const steps = [{ title: 'Input', text: 'One' }, { title: 'Output', text: 'Two' }]
+    const widget = { ...meta, source: 'steps.json', kind: 'widget', sourceText: JSON.stringify({ widget: 'steps', steps }) }
+    const b = await bench([
+      toolResult(3, 'figure', 'visual_show', '{}', { meta }),
+      toolResult(5, 'steps', 'visual_show', '{}', { meta: widget }),
+      toolResult(7, 'malformed', 'visual_show', '{}', { meta: { ...meta, poster: '../file.svg' } }),
+    ])
+    try {
+      const view = b.runtime.renderRoot()
+      const images = view.getAllByAltText('Two paths')
+      expect(images).toHaveLength(2)
+      expect(images[0]?.getAttribute('src')).toBe('data:image/svg+xml;base64,' + btoa(source))
+      expect(view.container.querySelector('script, iframe, object, embed')).toBeNull()
+      expect(view.container.querySelector('a[download]')?.getAttribute('download')).toBe('figure.svg')
+      expect(view.getByText(source).tagName).toBe('PRE')
+      expect(view.getByText('Visual unavailable')).toBeTruthy()
+      const next = view.getByRole('button', { name: 'Next' })
+      const previous = view.getByRole('button', { name: 'Previous' })
+      expect(previous.hasAttribute('disabled')).toBe(true)
+      fireEvent.click(next)
+      expect(view.getByText('Output')).toBeTruthy()
+      expect(next.hasAttribute('disabled')).toBe(true)
+      fireEvent.click(previous)
+      expect(view.getByText('Input')).toBeTruthy()
+    } finally {
+      await b.runtime.dispose()
+    }
+  })
+
   it('dispatches registered rows by entryKey and unregistered tools to the GenericToolCard fallback', async () => {
     const b = await bench([
       toolResult(3, 'c1', 'bash'),

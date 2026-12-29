@@ -27,6 +27,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-secrets` | `list_secrets`, `run_with_secret` | `ctx.tools`, `ctx.credentials or ctx.openbao`, `ctx.shell`, `ctx.workingDirectory`, `ctx.approval for commands` | `tool/call`, `approval/asked and approval/decided for commands`, `tool/result` | - | Disabled by default. Use local credentials or explicitly configured OpenBao KV v2 fields. Commands require one-time approval. |
 | `@deepseek-ai/dsh-tool-bash` | `bash` | `ctx.workingDirectory`, `ctx.tools`, `ctx.shell`, `ctx.systemPrompt`, `ctx.shellEnv`, `ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`, `tool/result` | - | The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@deepseek-ai/dsh-tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter. |
 | `@deepseek-ai/dsh-tool-document` | `document_convert`, `document_recalculate`, `document_render` | `ctx.workingDirectory`, `ctx.tools`, `ctx.fs`, `ctx.agents`, `ctx.officeKit`, `ctx.attachments and ctx.llm for document_render` | `tool/call`, `tool/result with rendered image attachments`, `temporary converted files in the Office kit output store` | - | Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service's unavailable error when LibreOffice Kit is not installed. |
+| `@deepseek-ai/dsh-tool-visual-show` | `visual_show` | `ctx.workingDirectory`, `ctx.tools`, `ctx.fs` | `tool/call`, `tool/result with a visual snapshot` | - | Disabled by default. Stores the source and poster in the Session for offline review. |
 | `@deepseek-ai/dsh-tool-present` | `present` | `ctx.workingDirectory`, `ctx.tools`, `ctx.fs`, `ctx.agents` | `tool/call`, `deliverables/presented after a successful final result`, `tool/result` | - | Deliveries belong to the calling Session; Web ui-deliverables supplies source-file opening and cards. |
 | `@deepseek-ai/dsh-tool-pwsh` | `pwsh` | `ctx.workingDirectory`, `ctx.tools`, `ctx.shell`, `ctx.systemPrompt`, `ctx.shellEnv`, `ctx.jobs for run_in_background and the job-backed foreground path` | `tool/call`, `tool/result` | - | The pwsh tool is the PowerShell-dialect consumer of the bash executor seam for Windows compositions (a PowerShell executor such as `@deepseek-ai/dsh-pwsh-local` backs `ctx.shell`); it mirrors the bash tool call-for-call minus sandbox controls — `run_in_background` runs register with the generic `ctx.jobs` runtime and are collected/stopped through the `job_*` tools, and the managed `DSH_*` environment comes from `@deepseek-ai/dsh-shell-env`. Each call runs in a fresh process (no persistent PTY session), with native `C:\...` paths and `$env:NAME` variables. |
 | `@deepseek-ai/dsh-tool-cordis` | `cordis_inspect` | `ctx.tools`, `ctx.cordisInspect` | `tool/call`, `tool/result` | - | The Desktop Standard and Creator modes and the SDK profile provide one read-only runtime inspection tool. Omit query for the provider directory; pass query to inspect a declared method. The Cordis host runner supplies the inspection registry; Client queries require a connected page. Author persistent changes as bundles and install them with plugin_manager. |
@@ -1112,6 +1113,72 @@ Render document pages, slides, or worksheet areas as images you can view.
 Source: [`packages/document/tool-document/src/index.ts`](../packages/document/tool-document/src/index.ts)
 
 Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service's unavailable error when LibreOffice Kit is not installed.
+
+<a id="deepseek-aidsh-tool-visual-show"></a>
+
+## `@deepseek-ai/dsh-tool-visual-show`
+
+### `visual_show`
+
+Show a finished visual in chat. Write the files in the session workspace first. Use svg for CSS-animated or static SVG, image for PNG, diagram for Mermaid with its rendered SVG, widget for the steps catalog, or html for a standalone sandbox preview. The source and poster are saved in history. Never include secrets.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "svg",
+        "image",
+        "diagram",
+        "widget",
+        "html"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "description": "Short display title."
+    },
+    "source": {
+      "type": "string",
+      "description": "Workspace-relative .svg, .png, .mmd, .json or .html source."
+    },
+    "poster": {
+      "type": "string",
+      "description": "Same path for SVG/PNG. Otherwise provide an offline poster. Render Mermaid to SVG first."
+    },
+    "alt": {
+      "type": "string",
+      "description": "Text equivalent, including the main takeaway."
+    },
+    "sources": {
+      "type": "array",
+      "description": "Source labels or citations, never fetched. Use [] for original work.",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "title",
+    "source",
+    "poster",
+    "alt",
+    "sources"
+  ]
+}
+```
+
+Source: [`packages/deliverables/tool-visual-show/src/index.ts`](../packages/deliverables/tool-visual-show/src/index.ts)
+
+Disabled by default. Stores the source and poster in the Session for offline review.
 
 <a id="deepseek-aidsh-tool-present"></a>
 

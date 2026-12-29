@@ -3,6 +3,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '../index.ts'
 import type { DocumentPreviewDefinition } from '../document/registry.ts'
 import { hostFileOf } from '../rpc.ts'
+import { VisualPreview } from './VisualPreview.tsx'
 import { HtmlBody } from './HtmlBody.tsx'
 import type { HtmlBodyInjected } from './HtmlBody.tsx'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -40,4 +41,7 @@ export function apply(ctx: Context): void {
       }),
     }, HtmlBody,
   )))
+  ctx.effect(() => ctx.slots.inject('tool.visual.preview', () => ctx.slots.register({
+    name: 'tool.visual.preview', locale: 'documentHtml', priority: 100,
+  }, VisualPreview)))
 }

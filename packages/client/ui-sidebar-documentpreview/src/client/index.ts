@@ -49,6 +49,17 @@ export type { TextPage, TextState, TextStore, TextTabState } from './store.ts'
 export type { DocumentContent, DocumentPreviewProps, DocumentScrollNavigation, DocumentTextPage } from './document/contract.ts'
 export type { DocumentLoadMode, DocumentPreviewDefinition } from './document/registry.ts'
 
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+  interface SlotMap {
+    /** Optional actions supplied by the document preview plugin. */
+    'tool.visual.preview': {
+      kind: 'single'
+      scope: 'session'
+      owner: { openPoster: () => void; html?: string }
+    }
+  }
+}
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** File-extension renderer registrations, independent from their keyed document bodies. */
