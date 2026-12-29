@@ -34,6 +34,7 @@ import { PwshLocalExecutor } from '@deepseek-ai/dsh-pwsh-local'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
 import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
+import * as ToolSecrets from '@deepseek-ai/dsh-tool-secrets'
 import * as ToolSessionControl from '@deepseek-ai/dsh-tool-session-control'
 import * as ToolWorktree from '@deepseek-ai/dsh-experimental-tool-worktree'
 import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
@@ -336,6 +337,20 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'exit_plan_mode stays in the model-facing schema while planning is inactive so transitions add no tool-catalog churn on top of the plan-policy change. Its execute path rejects calls outside plan mode; in plan mode it presents the plan over the user-questions seam (approve / keep planning with feedback), and approval logs plan mode inactive at the step boundary.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-secrets',
+    dir: 'tool-secrets',
+    source: 'packages/credentials/tool-secrets/src/index.ts',
+    requires: ['ctx.tools', 'ctx.credentials', 'ctx.shell', 'ctx.workingDirectory', 'ctx.approval for commands'],
+    writes: ['tool/call', 'approval/asked and approval/decided for commands', 'tool/result'],
+    async mount(ctx) {
+      ctx.provide('credentials', {} as Context['credentials'])
+      await ctx.plugin(LocalSubprocessRuntime)
+      await ctx.plugin(LocalBashExecutor)
+      await ctx.plugin(ToolSecrets, { references: {} })
+    },
+    note: 'Disabled by default. Only explicitly mapped names are available. Commands require one-time approval.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-bash',

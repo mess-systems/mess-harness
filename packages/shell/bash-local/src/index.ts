@@ -138,6 +138,7 @@ export class LocalBashExecutor extends ShellExecutor {
       timeoutMs,
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes,
+      ...request.spill === false ? { spill: false } : {},
       ...request.signal ? { signal: request.signal } : {},
       // Carry stdin/ordinary env/trusted dshEnv through verbatim — optional,
       // no config default. The subprocess service owns the scrub and merge order.
@@ -159,8 +160,10 @@ export class LocalBashExecutor extends ShellExecutor {
     stdoutMaxBytes: number,
     signal: AbortSignal | undefined,
   ): SubprocessSpawnSpec {
-    const collect = (maxBytes: number): SubprocessCollect =>
-      ({ maxBytes, spill: { maxBytes: this.config.maxSpillBytes.get() } })
+    const collect = (maxBytes: number): SubprocessCollect => {
+      if (spec.spill === false) return { maxBytes }
+      return { maxBytes, spill: { maxBytes: this.config.maxSpillBytes.get() } }
+    }
     return {
       argv,
       cwd: spec.workdir,

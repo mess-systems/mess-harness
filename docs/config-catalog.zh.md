@@ -5335,7 +5335,7 @@ export interface Config {
 /** Plugin config: the deployment-authored fragment of the system prompt (see {@link Config.personaPrefix} for its contract). */
 export interface Config {
   /**
-   * Include the fixed DeepSeek Harness identity before the deployment persona (default true). Each assembly reads the
+   * Include the fixed Mess Harness identity before the deployment persona (default true). Each assembly reads the
    * current value, as for {@link Config.personaPrefix}: a Session that received the identity is told that it no longer
    * applies once the value turns false.
    */
@@ -6061,6 +6061,23 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-registry-ptc -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-secrets -->
+<a id="deepseek-aidsh-tool-secrets"></a>
+
+## `@deepseek-ai/dsh-tool-secrets`
+
+- `inject`: `credentials` · `shell` · `tools` · `workingDirectory`
+- `source`: [`packages/credentials/tool-secrets/src/index.ts`](../packages/credentials/tool-secrets/src/index.ts)
+
+```ts config-catalog
+/** Operator-controlled access to credential references. */
+export interface Config {
+  /** Public alias to credential reference. Omission exposes no names. */
+  references: Record<string, string>
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-secrets -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-session-query -->
 <a id="deepseek-aidsh-tool-session-query"></a>

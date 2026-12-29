@@ -49,7 +49,7 @@ kind: "package-reference"
 | `timeoutMs` | `120,000` | 默认前台超时，单位为毫秒 |
 | `maxTimeoutMs` | `600,000` | 每次调用超时覆盖值的上限 |
 | `maxOutputBytes` | `64,000` | 每流内存输出上限；溢出后 spill 到临时文件 |
-| `maxSpillBytes` | `67,108,864` | 每流完整输出的 spill 上限 |
+| `maxSpillBytes` | `67,108,864` | 每流完整输出的 spill 上限，设置 `spill: false` 的请求除外 |
 | `graceMs` | `3,000` | 终止升级与退出后管道排空的宽限时间 |
 | `pwshPath` | 自动解析 | 显式 pwsh 可执行文件；否则依次探测常见位置，再查 PATH |
 

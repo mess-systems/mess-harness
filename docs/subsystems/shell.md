@@ -36,6 +36,8 @@ interface ShellExecRequest {
    * tool does not expose it as a parameter.
    */
   stdoutMaxBytes?: number | undefined
+  /** Set to false to keep both streams in memory only. Omit to use the executor’s spill policy. */
+  spill?: false | undefined
   /** Abort signal — implementations kill the command when it fires, and treat a signal that is already aborted as fired. */
   signal?: AbortSignal | undefined
   /**
@@ -84,6 +86,8 @@ interface ShellExecSpec {
    * stdout; stderr keeps the executor's own output cap.
    */
   stdoutMaxBytes: number
+  /** Set to false to keep both streams in memory only. Omit to use the executor’s spill policy. */
+  spill?: false | undefined
   /** Abort signal — implementations kill the command when it fires, and treat a signal that is already aborted as fired. */
   signal?: AbortSignal | undefined
   /** Bytes to write to stdin before closing it; absent means no stdin. */

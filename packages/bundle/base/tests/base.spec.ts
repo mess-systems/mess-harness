@@ -28,6 +28,9 @@ describe('dsh-base bundle', () => {
     )
     expect(rows.length).toBeGreaterThan(50)
     expect(rows.some(row => row.id === 'agent-loop')).toBe(true)
+    expect(rows.find(row => row.id === 'tool-secrets')).toEqual({
+      id: 'tool-secrets', name: '@deepseek-ai/dsh-tool-secrets', disabled: true,
+    })
     expect(rows.filter(row => row.name?.startsWith('@deepseek-ai/dsh-tool-registry-'))
       .map(({ id, name, disabled = false }) => [id, name, disabled])).toEqual([
       ['tool-registry-native', '@deepseek-ai/dsh-tool-registry-native', false],

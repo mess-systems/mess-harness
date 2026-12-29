@@ -1,0 +1,10 @@
+- id: credentials
+  disabled: false
+  config:
+    watch: false
+
+- id: tool-secrets
+  disabled: false
+  config:
+    references:
+      deploy-token: DSH_SNAPSHOT_DEPLOY_TOKEN
