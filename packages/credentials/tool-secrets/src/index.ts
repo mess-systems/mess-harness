@@ -8,7 +8,7 @@ import type { CollectedOutput, ShellRunResult } from '@deepseek-ai/dsh-shell'
 import { defineTool, TOOL_ABORTED, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-user-approval'
 import type {} from '@deepseek-ai/dsh-working-directory'
-import { redactResult } from './redaction.ts'
+import { createRedactor, redactResult, withheldMessage } from './redaction.ts'
 
 /** Loader identity. */
 export const name = 'tool-secrets'
@@ -28,7 +28,7 @@ export const Config: z<Config> = z.object({
 })
 
 type SecretErrorCode = 'SECRET_CONFIG_INVALID' | 'SECRET_UNAVAILABLE' | 'SECRET_APPROVAL_REQUIRED'
-  | 'SECRET_PROVIDER_FAILED' | 'SECRET_COMMAND_FAILED'
+  | 'SECRET_PROVIDER_FAILED' | 'SECRET_COMMAND_FAILED' | 'SECRET_OUTPUT_WITHHELD'
 
 class SecretError extends HarnessError {
   constructor(message: string, code: SecretErrorCode, options?: ErrorOptions) {
@@ -46,9 +46,13 @@ function providerFailure(cause: unknown): SecretError {
 }
 
 /** A retained tail can begin halfway through a secret. Discard that stream in full. */
-function renderStream(stream: CollectedOutput, value: string, alias: string): string {
+function renderStream(stream: CollectedOutput, redact: ReturnType<typeof createRedactor>): string {
   if (stream.truncated) return '[output omitted: capture limit exceeded]'
-  return stream.text.replaceAll(value, () => alias)
+  const text = redact(stream.text)
+  if (text === undefined) {
+    throw new SecretError(withheldMessage, 'SECRET_OUTPUT_WITHHELD')
+  }
+  return text
 }
 
 function renderResult(result: ShellRunResult, value: string, alias: string): string {
@@ -57,8 +61,9 @@ function renderResult(result: ShellRunResult, value: string, alias: string): str
     error.name = 'AbortError'
     throw error
   }
-  const lines = [renderStream(result.stdout, value, alias)]
-  const stderr = renderStream(result.stderr, value, alias)
+  const redact = createRedactor(new Map([[value, alias]]))
+  const lines = [renderStream(result.stdout, redact)]
+  const stderr = renderStream(result.stderr, redact)
   if (stderr) lines.push('[stderr]', stderr)
   if (result.sandbox?.denied) lines.push('[sandbox: file access denied]')
   if (result.timedOut) lines.push('[timed out]')

@@ -25,13 +25,14 @@ const echo = 'printf "stdout=%s" "$MESS_SECRET"; printf "stderr=%s" "$MESS_SECRE
 
 class Model extends LlmAdapter {
   readonly requests: GenerateOptions[] = []
+  command = echo
 
   override async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     this.requests.push(options)
     const step = this.requests.length
     if (step <= 2) {
       const name = step === 1 ? 'list_secrets' : 'run_with_secret'
-      const args = step === 1 ? {} : { secret: alias, command: echo }
+      const args = step === 1 ? {} : { secret: alias, command: this.command }
       const id = brandString<ToolCallId>(`call-${step}`)
       yield { type: 'block-start', index: 0, blockType: 'tool-call' }
       yield { type: 'block-end', index: 0, block: { type: 'tool-call', id, name, arguments: JSON.stringify(args) } }
@@ -68,6 +69,7 @@ async function prepareTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
   const { ctx, root } = fixture
   await ctx.plugin(ApprovalService)
   await ctx.plugin(Secrets, { references })
+  const launch = ctx.shell.execute.bind(ctx.shell)
   const execute = vi.spyOn(ctx.shell, 'execute')
   const approve = vi.fn(async () => approval)
   ctx.on('approval/request', approve)
@@ -81,12 +83,13 @@ async function prepareTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
   ctx.on('agent/status', (event) => {
     if (event.agent === agent && event.status === 'idle') idle.resolve(undefined)
   })
-  async function run() {
+  async function run(command = echo) {
+    model.command = command
     agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Use the deployment credential.' }], source: { kind: 'user' } }))
     await idle.promise
     return { ...fixture, results, requests: model.requests, log: await agent.session.readEvents(), approve, execute }
   }
-  return { ...fixture, agent, approve, execute, run }
+  return { ...fixture, agent, approve, launch, execute, run }
 }
 
 async function runTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
@@ -115,6 +118,53 @@ it('passes the value to the child and publishes only its alias in results, the l
     expect(text.includes(value)).toBe(false)
     expect(text).not.toContain(ref)
   }
+})
+
+it('redacts env output in tool results, session events and every model request', async () => {
+  const { run } = await prepareTurn('allowed-once')
+  // Keep the rest of the process environment out of the fixture.
+  const { results, log, requests, value } = await run("env | grep '^MESS_SECRET='")
+  for (const surface of [results, log, requests]) {
+    const text = JSON.stringify(surface)
+    expect(text.includes(value)).toBe(false)
+    expect(text).toContain(`MESS_SECRET=${alias}`)
+  }
+})
+
+it('filters encoded stdout and reversed stderr even if the credential rotates after launch', async () => {
+  const { ctx, launch, execute, run } = await prepareTurn('allowed-once')
+  const value = `??>${randomUUID()} é /+&`
+  await ctx.credentials.set(ref, value)
+  execute.mockImplementationOnce(async (spec) => {
+    const child = await launch(spec)
+    await ctx.credentials.set(ref, randomUUID())
+    return child
+  })
+  const { results, log, requests } = await run(
+    "node -e 'const v = process.env.MESS_SECRET, b = Buffer.from(v); "
+    + 'console.log(b.toString("base64"), b.toString("base64url"), b.toString("hex"), encodeURIComponent(v)); '
+    + "console.error([...v].reverse().join(\"\"))'",
+  )
+  const bytes = Buffer.from(value)
+  const forms = [value, bytes.toString('base64'), bytes.toString('base64url'), bytes.toString('hex'),
+    encodeURIComponent(value), [...value].reverse().join('')]
+  for (const surface of [results, log, requests]) {
+    const text = JSON.stringify(surface)
+    expect(forms.some(form => text.includes(form))).toBe(false)
+    expect(text).toContain([alias, alias, alias, alias].join(' '))
+  }
+  expect(results[1]).toMatchObject({
+    isError: false, value: `${alias} ${alias} ${alias} ${alias}\n\n[stderr]\n${alias}\n\n[exit code: 0]`,
+  })
+})
+
+it('withholds a whole command result for a large interior fragment alongside a complete echo', async () => {
+  const { run } = await prepareTurn('allowed-once')
+  const { results, log, requests, value } = await run('printf "%s" "$MESS_SECRET"; printf "partial=%s" "${MESS_SECRET:13:12}" >&2')
+  for (const surface of [results, log, requests]) {
+    expect(JSON.stringify(surface).includes(value.slice(13, 25))).toBe(false)
+  }
+  expect(results[1]).toMatchObject({ isError: true, error: { info: { code: 'SECRET_OUTPUT_WITHHELD' } } })
 })
 
 it('uses the value at approval time and keeps it out of the next shell', async () => {
@@ -294,6 +344,68 @@ it.each(['abort', 'timeout'])('reports a shell %s without exposing captured data
     expect(results[1]).toMatchObject({
       isError: false, value: `${alias}\n[sandbox: file access denied]\n[timed out]\n[killed by signal: SIGTERM]`,
     })
+  }
+})
+
+it('redacts UTF-8 encodings and reversed Unicode code points in nested tool values', () => {
+  const value = '??>??/ !é(🙂)*~x'
+  const bytes = Buffer.from(value)
+  const base64 = bytes.toString('base64')
+  const url = bytes.toString('base64url')
+  expect(base64).not.toBe(url)
+  const forms = [
+    base64, base64.slice(0, -2), url, `${url}==`, bytes.toString('hex'), bytes.toString('hex').toUpperCase(),
+    encodeURIComponent(value), new URLSearchParams({ v: value }).toString().slice(2),
+    '%3f%3f%3e%3f%3f%2f%20%21%c3%a9%28%f0%9f%99%82%29%2a~x', 'x~*)🙂(é! /??>??',
+  ]
+  const result = { isError: false as const, value: { lines: forms }, content: [] }
+  const secrets = new Map([[value, alias]])
+  expect(redactResult(result, { kind: 'accept' }, secrets)).toEqual({
+    kind: 'accept', value: { lines: forms.map(() => alias) },
+  })
+})
+
+it('redacts Base64 wrapped at 76 columns by command-line encoders', () => {
+  const value = randomUUID() + randomUUID()
+  const base64 = Buffer.from(value).toString('base64')
+  const secrets = new Map([[value, alias]])
+  for (const newline of ['\n', '\r\n']) {
+    const result = { isError: false as const, content: [], value: base64.slice(0, 76) + newline + base64.slice(76) }
+    expect(redactResult(result, { kind: 'accept' }, secrets)).toEqual({ kind: 'accept', value: alias })
+  }
+})
+
+it('withholds fragments in values and rendered content at the length boundary', () => {
+  const value = 'abcdefghijklmnoP'
+  const secrets = new Map([[value, alias]])
+  const accept = { kind: 'accept' as const }
+  const result = { isError: false as const, value, content: [] }
+  for (const fragment of [value.slice(0, 12), value.slice(2, 14), value.slice(-12)]) {
+    expect(redactResult({ ...result, value: [value, fragment] }, accept, secrets)).toMatchObject({ kind: 'block' })
+    expect(redactResult({ ...result, content: [{ type: 'text', text: fragment }] }, accept, secrets)).toMatchObject({ kind: 'block' })
+  }
+  expect(redactResult({ ...result, value: value.slice(-11) }, accept, secrets)).toBe(accept)
+  const shorter = new Map([[value.slice(0, 15), alias]])
+  expect(redactResult({ ...result, value: value.slice(0, 12) }, accept, shorter)).toBe(accept)
+})
+
+it('withholds encoded metadata, keys and policy feedback without rewriting safe decisions', () => {
+  const value = randomUUID()
+  const secrets = new Map([[value, alias]])
+  const text = Buffer.from(value).toString('base64')
+  const result = { isError: false as const, value: 'safe', content: [] }
+  const accept = { kind: 'accept' as const }
+  const block = { kind: 'block' as const, feedback: [{ type: 'text' as const, text: 'refused' }] }
+  expect(redactResult(result, accept, new Map())).toBe(accept)
+  expect(redactResult(result, block, secrets)).toBe(block)
+  for (const decision of [
+    redactResult({ ...result, meta: { details: text } }, accept, secrets),
+    redactResult({ ...result, value: { [text]: 1 } }, accept, secrets),
+    redactResult(result, { ...block, feedback: [{ type: 'text', text }] }, secrets),
+    redactResult(result, { ...accept, content: [{ type: 'text', text }] }, secrets),
+  ]) {
+    expect(decision).toMatchObject({ kind: 'block', info: { code: 'SECRET_OUTPUT_WITHHELD' } })
+    expect(JSON.stringify(decision).includes(text)).toBe(false)
   }
 })
 

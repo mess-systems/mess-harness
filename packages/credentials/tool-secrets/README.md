@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Give an agent a name such as `secret://deploy-token` to use for one approved command. The command receives the value in `MESS_SECRET` and the model sees the name in place of literal echoes. This feature is off by default. Approve only commands and programs you trust with the credential.
+Give an agent a name such as `secret://deploy-token` to use for one approved command. The command receives the value in `MESS_SECRET` and the model sees the name in place of recognized echoes. This feature is off by default. Approve only commands and programs you trust with the credential.
 
 ## Table of Contents
 
@@ -47,9 +47,11 @@ The plugin adds no network destination or telemetry. The configured model receiv
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-[The tools](src/index.ts) use `describe` for discovery and resolve the selected reference after approval. The foreground shell inherits the session file policy, keeps both streams in memory and discards truncated streams. The tool replaces literal echoes before returning its value. The session log and the next model request use that same result.
+[The tools](src/index.ts) use `describe` for discovery and resolve the selected reference after approval. The foreground shell inherits the session file policy, keeps both streams in memory and discards truncated streams. The tool filters both streams using the value the command received, even if the credential changes during execution. The session log and the next model request use that same result.
 
-[The result filter](src/redaction.ts) checks current allowlisted values when tools finish. It replaces literals in structured values before the registry renders them again. It withholds unsafe diagnostics and metadata. A lookup failure prevents publication of the unchecked result. The action may already have taken effect.
+[The result filter](src/redaction.ts) checks current allowlisted values when tools finish. Before the registry renders a structured value again, the filter replaces complete matches with the public name. It recognizes the original value, reversed text, Base64, Base64url, hexadecimal and common URL encodings.
+
+For values at least 16 UTF-16 code units long, the filter also looks for any remaining 12 consecutive units of the original value. A match withholds the entire tool result. The same rule applies to unsafe diagnostics and metadata. A lookup failure prevents publication of the unchecked result. The action may already have taken effect.
 
 </details>
 
@@ -71,7 +73,7 @@ The plugin adds no network destination or telemetry. The configured model receiv
 
 #### What the model sees
 
-The [tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-secrets) defines both schemas. Discovery returns a JSON array of names. A command returns filtered stdout, optional `[stderr]`, status and any timeout or sandbox notice. A truncated stream becomes `[output omitted: capture limit exceeded]`.
+The [tool catalog](../../../docs/tool-catalog.md#deepseek-aidsh-tool-secrets) defines both schemas. Discovery returns a JSON array of names. A command returns filtered stdout, optional `[stderr]`, status and any timeout or sandbox notice. A truncated stream becomes `[output omitted: capture limit exceeded]`. If the filter withholds the result, the model receives a warning to check the action before retrying.
 
 #### Token effect
 
@@ -86,7 +88,7 @@ Tool results append to the existing prefix. Enabling or disabling the tools chan
 <a id="known-limitations-and-deferred-work"></a>
 
 - **Command trust** — The program and its descendants can read the value, transform it, write files or transmit data. A file sandbox does not isolate the credential from the approved process.
-- **Literal matching** — Filtering covers exact values in tool results. It cannot detect encoded or split fragments, scrub unrelated user input, or remove data already written by a program. Keep secrets out of prompts and command arguments.
+- **Matching limits** — Short fragments, unusual encodings and combinations of transformations can evade filtering. An unrelated string that shares a long fragment can trigger a refusal. Filtering does not scrub user input or remove data already written by a program. Keep secrets out of prompts and command arguments.
 
 <a id="dev-note"></a>
 ### Dev Note
