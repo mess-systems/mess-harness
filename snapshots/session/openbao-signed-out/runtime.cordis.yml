@@ -1,0 +1,17 @@
+- id: credentials-openbao
+  disabled: false
+  config:
+    address: https://openbao.example
+    authMount: jwt
+    role: mess-harness
+    secrets:
+      deploy-token:
+        engine: kv-v2
+        mount: secret
+        path: users/{user}/deploy-token
+        field: value
+
+- id: tool-secrets
+  disabled: false
+  config:
+    source: openbao

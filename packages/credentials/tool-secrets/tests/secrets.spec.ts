@@ -1,7 +1,9 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { channel } from 'node:diagnostics_channel'
+import { ClientRequest } from 'node:http'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { devNull, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -10,12 +12,16 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import { createUserMessage, LlmAdapter, type GenerateOptions, type StreamChunk, type ToolCallId } from '@deepseek-ai/dsh-llm'
+import * as OpenBao from '@deepseek-ai/dsh-credentials-openbao'
+import { SessionTelemetryCoordinator, type SessionTelemetryRecord } from '@deepseek-ai/dsh-session-telemetry'
+import { devServer, hasBao } from './openbao-server.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import { defineTool, type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
 import ApprovalService, { type ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
 import * as Secrets from '../src/index.ts'
+import { audit } from '../src/audit.ts'
 import { redactResult } from '../src/redaction.ts'
 
 const alias = 'secret://deploy-token'
@@ -64,11 +70,23 @@ async function setup(maxOutputBytes = 4096) {
   return { ctx, root, value, call }
 }
 
-async function prepareTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
+async function prepareTurn(approval: ApprovalOutcome, maxOutputBytes?: number, remote?: OpenBao.Config) {
   const fixture = await setup(maxOutputBytes)
   const { ctx, root } = fixture
   await ctx.plugin(ApprovalService)
-  await ctx.plugin(Secrets, { references })
+  const auditFile = join(root, 'events.jsonl')
+  const traces: SessionTelemetryRecord[] = []
+  if (remote) {
+    await ctx.plugin(OpenBao, remote)
+    await ctx.plugin({
+      name: 'trace-fixture', inject: ['sessions'],
+      apply: (scope: Context) => void new SessionTelemetryCoordinator(scope, {
+        emit(record) { traces.push(record) },
+        async shutdown() {},
+      }),
+    })
+  }
+  await ctx.plugin(Secrets, remote ? { references, source: 'openbao', auditFile } : { references })
   const launch = ctx.shell.execute.bind(ctx.shell)
   const execute = vi.spyOn(ctx.shell, 'execute')
   const approve = vi.fn(async () => approval)
@@ -89,7 +107,7 @@ async function prepareTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
     await idle.promise
     return { ...fixture, results, requests: model.requests, log: await agent.session.readEvents(), approve, execute }
   }
-  return { ...fixture, agent, approve, launch, execute, run }
+  return { ...fixture, agent, approve, launch, execute, run, auditFile, traces }
 }
 
 async function runTurn(approval: ApprovalOutcome, maxOutputBytes?: number) {
@@ -420,4 +438,136 @@ it('redacts longer overlapping values first and preserves safe context', () => {
   expect(redactResult(result, { kind: 'accept', value: { 'fixture-long': true } }, secrets)).toMatchObject({
     kind: 'block', info: { name: 'SecretError', code: 'SECRET_OUTPUT_WITHHELD' },
   })
+})
+
+it.skipIf(!hasBao)('binds OpenBao JWT users to their own KV fields and filters the approved call before traces', async () => {
+  const server = await devServer()
+  const { ctx, agent, approve, execute, run, auditFile, traces } = await prepareTurn('allowed-once', 4096, server.config)
+  const session = agent.session.id
+  const issued = new Set<string>()
+  const requestsChannel = channel('http.client.request.start')
+  const capture = (message: unknown) => {
+    if (!message || typeof message !== 'object' || !('request' in message)) return
+    const req = message.request
+    if (!(req instanceof ClientRequest) || req.path !== '/v1/sys/capabilities-self'
+      || req.getHeader('host') !== new URL(server.config.address).host) return
+    const token = req.getHeader('x-vault-token')
+    if (typeof token === 'string') issued.add(token)
+  }
+  requestsChannel.subscribe(capture)
+  onTestFinished(() => { requestsChannel.unsubscribe(capture) })
+  const firstJwt = server.jwt('first')
+  const secondJwt = server.jwt('second')
+  const signedIn = new AbortController()
+  ctx.openbao.signIn(session, { subject: 'first', loggedOut: signedIn.signal, accessToken: async () => firstJwt })
+  const resolve = vi.spyOn(ctx.credentials, 'resolve')
+  const before: number[] = []
+  approve.mockImplementationOnce(async () => {
+    before.push(await server.reads())
+    return 'allowed-once'
+  })
+  const { results, requests, log } = await run()
+  expect(results[0]).toMatchObject({ value: [alias], isError: false })
+  expect(before).toEqual([0])
+  expect(await server.reads()).toBe(1)
+  expect(execute).toHaveBeenCalledOnce()
+  expect(execute.mock.calls[0]?.[0].env?.MESS_SECRET === server.first).toBe(true)
+  expect(results[1]).toMatchObject({ isError: false, value: `stdout=${alias}\n[stderr]\nstderr=${alias}\n[exit code: 0]` })
+  expect(resolve).not.toHaveBeenCalled()
+  const events = await readFile(auditFile, 'utf8')
+  const rows = events.trim().split('\n').map(line => JSON.parse(line))
+  expect(rows.map(row => row.event)).toEqual([
+    'secret.listed', 'secret.approval.requested', 'secret.approval.granted', 'secret.used', 'secret.redacted',
+  ])
+  expect(events.includes(echo)).toBe(false)
+  for (const row of rows) {
+    expect(Object.keys(row).sort()).toEqual(['commandHash', 'event', 'product', 'result', 'secret', 'session', 'time', 'user'])
+    expect(row.user).toBe('first')
+    expect(row.session).toBe(session)
+    expect(Number.isFinite(Date.parse(row.time))).toBe(true)
+    expect(row.secret).toBe(row.event === 'secret.listed' ? null : alias)
+    expect(row.commandHash).toBe(row.secret ? createHash('sha256').update(echo).digest('hex') : null)
+  }
+  expect(issued.size).toBe(1)
+  const auth = [firstJwt, secondJwt, ...issued]
+  expect(auth.some(token => JSON.stringify(execute.mock.calls[0]?.[0].env).includes(token))).toBe(false)
+  for (const surface of [requests, results, log, traces, events]) {
+    const text = JSON.stringify(surface)
+    expect(text.includes(alias)).toBe(true)
+    expect([...auth, server.first, server.second, 'client_token'].some(s => text.includes(s))).toBe(false)
+  }
+  const call = (name: string, args: object) => executeToolFixture(ctx, {
+    agent, name, arguments: args, signal: new AbortController().signal, callId: brandString<ToolCallId>(randomUUID()),
+  })
+  // The live turn has ended. Supply explicit outcomes for isolated tool calls.
+  const request = vi.spyOn(ctx.approval, 'request').mockResolvedValue('allowed-once')
+  const denied = await call('run_with_secret', { secret: 'secret://restricted', command: echo })
+  expect(denied).toMatchObject({ isError: true, error: { info: { code: 'SECRET_UNAVAILABLE' } } })
+  const unknown = await call('run_with_secret', { secret: 'secret://../other', command: echo })
+  expect(unknown).toMatchObject({ isError: true, error: { info: { code: 'SECRET_UNAVAILABLE' } } })
+  expect(JSON.stringify([denied, unknown]).includes(alias)).toBe(false)
+  request.mockResolvedValueOnce('rejected')
+  const count = await server.reads()
+  await call('run_with_secret', { secret: alias, command: echo })
+  expect(await server.reads()).toBe(count)
+  const audit = await readFile(auditFile, 'utf8')
+  expect([...auth, server.first, server.second, echo].some(text => audit.includes(text))).toBe(false)
+  expect(audit).toContain('secret.approval.denied')
+  expect(audit).toContain('secret.failed')
+  ctx.tools.register(defineTool({
+    name: 'echo_fixture', description: 'Echo test data.', parameters: {},
+    output: { schema: { type: 'string' }, render: (_args, text) => [{ type: 'text', text }] },
+    async execute() { return server.first },
+  }))
+  expect(await call('echo_fixture', {})).toMatchObject({ value: alias })
+  const other = brandString<SessionId>(randomUUID())
+  ctx.openbao.signIn(other, { subject: 'second', loggedOut: new AbortController().signal, accessToken: async () => secondJwt })
+  const second = ctx.openbao.forSession(other)!
+  const signal = new AbortController().signal
+  expect(await second.read(alias, signal) === server.second).toBe(true)
+  expect(await ctx.openbao.forSession(session)!.read(alias, signal) === server.first).toBe(true)
+  signedIn.abort()
+  const signedOut = await call('run_with_secret', { secret: alias, command: echo })
+  expect(signedOut).toMatchObject({ isError: true, error: { info: { code: 'SECRET_PROVIDER_FAILED' } } })
+  const unchecked = await call('echo_fixture', {})
+  expect(unchecked.isError).toBe(true)
+  expect(JSON.stringify(unchecked).includes(server.first)).toBe(false)
+  expect(await call('list_secrets', {})).toMatchObject({ value: [] })
+  expect(ctx.openbao.forSession(other)).toBe(second)
+  ctx.openbao.signIn(session, { subject: 'first', loggedOut: signal, accessToken: async () => server.jwt('first', 'wrong') })
+  const failed = await call('run_with_secret', { secret: alias, command: echo })
+  expect(failed).toMatchObject({ isError: true, error: { info: { code: 'SECRET_PROVIDER_FAILED' } } })
+  expect(execute).toHaveBeenCalledOnce()
+  ctx.emit('session/disposed', agent.session)
+  expect(ctx.openbao.forSession(session)).toBeUndefined()
+}, 30_000)
+
+it('refuses an absent backend without reading the local mapping and skips an unselected backend', async () => {
+  const { ctx, call } = await setup()
+  const resolve = vi.spyOn(ctx.credentials, 'resolve')
+  const remote = await ctx.plugin(Secrets, { references, source: 'openbao' })
+  for (const result of [await call('list_secrets'), await call('run_with_secret', { secret: alias, command: echo })]) {
+    expect(result).toMatchObject({ isError: true, error: { info: { code: 'SECRET_PROVIDER_FAILED' } } })
+  }
+  expect(resolve).not.toHaveBeenCalled()
+  await remote.dispose()
+  await ctx.plugin(OpenBao, { address: 'https://openbao.example', authMount: 'jwt', role: 'test', secrets: {} })
+  const lookup = vi.spyOn(ctx.openbao, 'forSession')
+  await ctx.plugin(Secrets, { references, source: 'local' })
+  expect(await call('list_secrets')).toMatchObject({ value: [alias] })
+  expect(lookup).not.toHaveBeenCalled()
+})
+
+it('rejects a relative audit destination and fails closed on an invalid file', async () => {
+  const { ctx } = await setup()
+  expect(() => Secrets.apply(ctx, { references, auditFile: 'relative' })).toThrow(
+    expect.objectContaining({ code: 'SECRET_CONFIG_INVALID' }),
+  )
+  await expect(audit(devNull, 'local')('listed', 'ok')).rejects.toMatchObject({ code: 'SECRET_PROVIDER_FAILED' })
+})
+
+it('reports an echo on stderr alone', async () => {
+  const { run } = await prepareTurn('allowed-once')
+  const { results } = await run('printf "%s" "$MESS_SECRET" >&2')
+  expect(results[1]).toMatchObject({ value: `\n[stderr]\n${alias}\n[exit code: 0]` })
 })

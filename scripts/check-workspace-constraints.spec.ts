@@ -24,10 +24,10 @@ import {
 } from './check-workspace-constraints.ts'
 
 it('requires each credential package to point to the repository that owns its source', () => {
-  for (const dir of ['packages/credentials/tool-secrets', 'packages/credentials/credentials']) {
+  for (const dir of ['packages/credentials/tool-secrets', 'packages/credentials/credentials-openbao', 'packages/credentials/credentials']) {
     const manifest = JSON.parse(readFileSync(new URL(`../${dir}/package.json`, import.meta.url), 'utf8')) as WorkspaceManifest['manifest']
     expect(checkWorkspaceManifest({ dir, manifest })).toEqual([])
-    const url = dir.endsWith('tool-secrets')
+    const url = !dir.endsWith('/credentials')
       ? 'git+https://github.com/deepseek-ai/deepseek-harness.git'
       : 'git+https://github.com/mess-systems/mess-harness.git'
     expect(checkWorkspaceManifest({ dir, manifest: { ...manifest, repository: { ...manifest.repository, url } } }))

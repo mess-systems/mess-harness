@@ -3652,6 +3652,35 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'openbao',
+    summary: 'Host-only bridge.',
+    description: 'Host-only bridge. An identity change replaces the previous binding atomically.',
+    methods: [
+      {
+        signature: 'signIn(session: SessionId, identity: KeycloakSession): void',
+        description: 'Bind one authenticated identity and invalidate the previous binding.',
+        parameters: [{ name: 'session', description: 'harness session identifier.' }, { name: 'identity', description: 'current signed-in host session with a fresh JWT callback.' }],
+      },
+      {
+        signature: 'logout(session: SessionId): void',
+        description: 'Cancel in-flight access and discard the token for a session.',
+        parameters: [{ name: 'session', description: 'harness session identifier.' }],
+      },
+      {
+        signature: 'forSession(session: SessionId): OpenBaoAccess | undefined',
+        description: 'Look up a live binding without contacting the server.',
+        parameters: [{ name: 'session', description: 'harness session identifier.' }],
+        returns: 'session-bound access, or undefined when signed out.',
+      },
+      {
+        signature: 'has(name: string): boolean',
+        description: 'Check whether an administrator configured an exact public name.',
+        parameters: [{ name: 'name', description: 'complete secret URI.' }],
+        returns: 'whether the name is configured, independent of permissions.',
+      },
+    ],
+  },
+  {
     key: 'otel',
     summary: 'Shared transport provider.',
     description: 'Shared transport provider. Mounting creates no queue, identity, or network connection.',
@@ -10600,6 +10629,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type JsonValue = null | boolean | number | string | JsonValue[] | {\n    [key: string]: JsonValue;\n};',
   },
   {
+    name: 'KeycloakSession',
+    declaration: 'export interface KeycloakSession {\n    readonly subject: string;\n    readonly loggedOut: AbortSignal;\n    accessToken(signal: AbortSignal): Promise<string | undefined>;\n}',
+  },
+  {
     name: 'KnownSubagentCatalogFields',
     declaration: 'export type KnownSubagentCatalogFields = {\n    readonly mode: \'one-shot\';\n    readonly label?: string;\n} | {\n    readonly mode: \'external\';\n    readonly label?: string;\n    readonly name?: string;\n} | {\n    readonly mode: \'continuable\';\n    readonly label: string;\n    readonly name?: string;\n};',
   },
@@ -11238,6 +11271,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'OneShotScheduleRecord',
     declaration: 'export type OneShotScheduleRecord = AfterScheduleRecord | AtScheduleRecord;',
+  },
+  {
+    name: 'OpenBaoAccess',
+    declaration: 'export interface OpenBaoAccess {\n    readonly subject: string;\n    readonly signal: AbortSignal;\n    list(signal: AbortSignal): Promise<string[]>;\n    read(name: string, signal: AbortSignal): Promise<string | undefined>;\n    filteringValues(signal: AbortSignal): Promise<Map<string, string>>;\n}',
   },
   {
     name: 'OptionalSessionSeq',

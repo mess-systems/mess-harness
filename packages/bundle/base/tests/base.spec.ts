@@ -28,6 +28,9 @@ describe('dsh-base bundle', () => {
     )
     expect(rows.length).toBeGreaterThan(50)
     expect(rows.some(row => row.id === 'agent-loop')).toBe(true)
+    expect(rows.find(row => row.id === 'credentials-openbao')).toEqual({
+      id: 'credentials-openbao', name: '@deepseek-ai/dsh-credentials-openbao', disabled: true,
+    })
     expect(rows.find(row => row.id === 'tool-secrets')).toEqual({
       id: 'tool-secrets', name: '@deepseek-ai/dsh-tool-secrets', disabled: true,
     })

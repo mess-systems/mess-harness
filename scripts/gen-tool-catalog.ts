@@ -342,7 +342,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepseek-ai/dsh-tool-secrets',
     dir: 'tool-secrets',
     source: 'packages/credentials/tool-secrets/src/index.ts',
-    requires: ['ctx.tools', 'ctx.credentials', 'ctx.shell', 'ctx.workingDirectory', 'ctx.approval for commands'],
+    requires: ['ctx.tools', 'ctx.credentials or ctx.openbao', 'ctx.shell', 'ctx.workingDirectory', 'ctx.approval for commands'],
     writes: ['tool/call', 'approval/asked and approval/decided for commands', 'tool/result'],
     async mount(ctx) {
       ctx.provide('credentials', {} as Context['credentials'])
@@ -350,7 +350,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(LocalBashExecutor)
       await ctx.plugin(ToolSecrets, { references: {} })
     },
-    note: 'Disabled by default. Only explicitly mapped names are available. Commands require one-time approval.',
+    note: 'Disabled by default. Use local credentials or explicitly configured OpenBao KV v2 fields. Commands require one-time approval.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-bash',

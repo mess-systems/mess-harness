@@ -29,7 +29,8 @@ The package references cover everyday use. The subsystem reference defines share
 | [`credentials/`](credentials/README.md) | Store, look up, and remove secrets at runtime while configuration only names them | `ctx.credentials` |
 | [`credentials-local/`](credentials-local/README.md) | The default on-machine store: a private YAML file that outranks environment fallbacks | registers `ctx.credentials` |
 | [`authorization/`](authorization/README.md) | Plugin-owned flows that obtain a credential by asking a human | `ctx.authorization` |
-| [`tool-secrets/`](tool-secrets/README.md) | List allowed names and pass a credential to one approved command | uses `ctx.credentials` |
+| [`credentials-openbao/`](credentials-openbao/README.md) | Read OpenBao KV v2 fields through a signed-in Keycloak session | `ctx.openbao` |
+| [`tool-secrets/`](tool-secrets/README.md) | List allowed names and pass a credential to one approved command | uses `ctx.credentials` or `ctx.openbao` |
 
 -----
 

@@ -29,7 +29,8 @@ kind: "package-group"
 | [`credentials/`](credentials/README.zh.md) | 在运行时存储、查询与移除机密，而配置只写名字 | `ctx.credentials` |
 | [`credentials-local/`](credentials-local/README.zh.md) | 默认本机存储：一个私有 YAML 文件，优先于环境后备来源 | 注册 `ctx.credentials` |
 | [`authorization/`](authorization/README.zh.md) | 由插件拥有、通过询问人来取得凭据的 flow | `ctx.authorization` |
-| [`tool-secrets/`](tool-secrets/README.zh.md) | 列出获准使用的名称，把凭据传给一次经批准的命令 | 使用 `ctx.credentials` |
+| [`credentials-openbao/`](credentials-openbao/README.zh.md) | 通过 Keycloak 会话访问 OpenBao KV v2 字段 | `ctx.openbao` |
+| [`tool-secrets/`](tool-secrets/README.zh.md) | 列出获准使用的名称，把凭据传给一次经批准的命令 | 使用 `ctx.credentials` 或 `ctx.openbao` |
 
 -----
 

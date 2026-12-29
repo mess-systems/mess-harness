@@ -1178,6 +1178,39 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-credentials-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-credentials-openbao -->
+<a id="deepseek-aidsh-credentials-openbao"></a>
+
+## `@deepseek-ai/dsh-credentials-openbao`
+
+- `source`: [`packages/credentials/credentials-openbao/src/index.ts`](../packages/credentials/credentials-openbao/src/index.ts)
+
+```ts config-catalog
+/** Only the administrator chooses the server, role and KV locations. */
+export interface Config {
+  /** HTTPS origin without a path, credentials, query or fragment. */
+  address: string
+  /** Optional PEM trust anchor for a private certificate authority. */
+  caFile?: string
+  /** JWT authentication mount. */
+  authMount: string
+  /** Role bound to the Keycloak issuer and audience. */
+  role: string
+  /** Public names mapped to one field each. A complete path segment may be {user}. */
+  secrets: Record<string, {
+    /** Only KV v2 reads are supported. */
+    engine: 'kv-v2'
+    /** Single KV mount segment. */
+    mount: string
+    /** Relative logical path within the mount. */
+    path: string
+    /** Required string field in the current version. */
+    field: string
+  }>
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-credentials-openbao -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cua -->
 <a id="deepseek-aidsh-cua"></a>
 
@@ -6067,7 +6100,7 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-tool-secrets`
 
-- `inject`: `credentials` · `shell` · `tools` · `workingDirectory`
+- `inject`: `shell` · `tools` · `workingDirectory`
 - `source`: [`packages/credentials/tool-secrets/src/index.ts`](../packages/credentials/tool-secrets/src/index.ts)
 
 ```ts config-catalog
@@ -6075,6 +6108,10 @@ export interface Config {
 export interface Config {
   /** Public alias to credential reference. Omission exposes no names. */
   references: Record<string, string>
+  /** Defaults to local. OpenBao requires a separately enabled credentials-openbao plugin. */
+  source?: 'local' | 'openbao'
+  /** Optional absolute destination for security events in JSON Lines format. */
+  auditFile?: string
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-secrets -->
