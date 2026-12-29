@@ -31,9 +31,9 @@ describe('gen-tool-catalog collectToolCatalog', () => {
       'create_goal', 'document_convert', 'document_recalculate', 'document_render', 'edit', 'enter_worktree', 'exit_plan_mode', 'exit_worktree', 'get_goal', 'glob', 'grep',
       'im_history', 'im_members', 'im_read', 'im_read_file', 'im_read_image', 'im_reply', 'im_send', 'im_send_file',
       'interrupt_agent', 'job_kill', 'job_list', 'job_output',
-      'list_agents', 'list_host', 'list_mcp_resource_templates', 'list_mcp_resources', 'list_session',
+      'list_agents', 'list_host', 'list_mcp_resource_templates', 'list_mcp_resources', 'list_secrets', 'list_session',
       'list_subagent_models', 'list_workspace', 'load_workspace_dependencies', 'lsp', 'plugin_manager', 'plugin_market', 'present', 'pwsh', 'pwsh',
-      'read', 'read_image', 'read_mcp_resource', 'run_code', 'schedule_create', 'schedule_edit',
+      'read', 'read_image', 'read_mcp_resource', 'run_code', 'run_with_secret', 'schedule_create', 'schedule_edit',
       'schedule_list', 'schedule_view', 'send_message', 'session_event_read', 'session_event_search',
       'session_event_trace', 'session_search', 'session_send_message', 'session_trace', 'skill',
       'stagehand_act', 'stagehand_extract', 'stagehand_navigate', 'stagehand_observe', 'stagehand_screenshot', 'stagehand_tabs',
@@ -49,6 +49,10 @@ describe('gen-tool-catalog collectToolCatalog', () => {
         expect((schema.parameters as unknown as JsonSchema).type).toBe('object')
       }
     }
+    const secrets = catalog.find(entry => entry.pkg === '@deepseek-ai/dsh-tool-secrets')
+    expect(secrets?.requires).toContain('ctx.credentials or ctx.openbao')
+    const run = secrets?.schemas.find(schema => schema.name === 'run_with_secret')
+    expect(Object.keys(run?.parameters.properties ?? {}).sort()).toEqual(['command', 'secret'])
     const worktree = catalog.find(entry => entry.pkg === '@deepseek-ai/dsh-experimental-tool-worktree')
     expect(worktree?.sources.enter_worktree).toBe('packages/experimental/tool-worktree/src/index.ts')
     const parameters = worktree?.schemas.find(schema => schema.name === 'enter_worktree')?.parameters
