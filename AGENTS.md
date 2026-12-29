@@ -69,6 +69,10 @@ Windows packaging/signing: [required reading](apps/desktop/windows-signing/READM
 
 Never commit credentials. Real-API tests and demos read `DEEPSEEK_API_KEY` and optional `DEEPSEEK_BASE_URL` from the environment or root `.env` ([key policy](docs/testing.md)). In `cordis.yml`, use `!!js` (never `!js`) per [loader configuration](docs/cordis-primer.md#loader-configuration).
 
+## Language
+
+**Language.** GitHub issues, pull request titles and descriptions, commit messages, code comments and review comments in this fork are written in English. Upstream bilingual EN/ZH documentation pairs are kept as they are.
+
 ## Conventions
 
 - Packages use `@deepseek-ai/dsh-<name>`; vendor is [rescoped](docs/rescope.md) and published. Harness packages declare `@deepseek-ai/cordis` in `peerDependencies`/`devDependencies`. Workspace dependency sections use DSH `workspace:*`, vendor/native `workspace:~` ([rules](.agents/notes/implemented/process/2026-08-10-npm-release-sequences.md)).
