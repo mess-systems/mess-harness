@@ -58,6 +58,7 @@ import * as ToolBashPersistent from '@deepseek-ai/dsh-tool-bash-persistent'
 import * as ToolPwshPersistent from '@deepseek-ai/dsh-tool-pwsh-persistent'
 import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
 import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
+import * as ToolVisualShow from '@deepseek-ai/dsh-tool-visual-show'
 import * as ToolPresent from '@deepseek-ai/dsh-tool-present'
 import * as ToolDocument from '@deepseek-ai/dsh-tool-document'
 import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
@@ -383,6 +384,17 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolDocument)
     },
     note: 'Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service\'s unavailable error when LibreOffice Kit is not installed.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-visual-show',
+    dir: 'tool-visual-show',
+    source: 'packages/deliverables/tool-visual-show/src/index.ts',
+    requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs'],
+    writes: ['tool/call', 'tool/result with a visual snapshot'],
+    async mount(ctx) {
+      await ctx.plugin(ToolVisualShow)
+    },
+    note: 'Disabled by default. Stores the source and poster in the Session for offline review.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-present',

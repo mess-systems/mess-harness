@@ -6302,6 +6302,23 @@ export interface ReminderConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-todo -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-visual-show -->
+<a id="deepseek-aidsh-tool-visual-show"></a>
+
+## `@deepseek-ai/dsh-tool-visual-show`
+
+- `inject`: `tools` · `fs` · `workingDirectory`
+- `source`: [`packages/deliverables/tool-visual-show/src/index.ts`](../packages/deliverables/tool-visual-show/src/index.ts)
+
+```ts config-catalog
+/** Byte limit on the combined original file and poster before encoding. */
+export interface Config {
+  /** Maximum retained source bytes per call. */
+  maxBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-visual-show -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-web -->
 <a id="deepseek-aidsh-tool-web"></a>
 

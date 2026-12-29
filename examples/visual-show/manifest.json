@@ -1,0 +1,29 @@
+[
+  {
+    "version": 1,
+    "kind": "svg",
+    "title": "Two worktrees share one history",
+    "source": "branches.svg",
+    "poster": "branches.svg",
+    "alt": "Both worktrees start at one commit. Branch A merges after review while B stays independent.",
+    "sources": []
+  },
+  {
+    "version": 1,
+    "kind": "diagram",
+    "title": "From source to chat",
+    "source": "exports.mmd",
+    "poster": "exports.svg",
+    "alt": "The validated SVG poster is saved in chat history and can be exported as PNG.",
+    "sources": []
+  },
+  {
+    "version": 1,
+    "kind": "widget",
+    "title": "Publishing a visual",
+    "source": "steps.json",
+    "poster": "exports.svg",
+    "alt": "Three steps take a source file through validation to publication.",
+    "sources": []
+  }
+]

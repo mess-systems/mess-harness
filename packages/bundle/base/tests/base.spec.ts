@@ -31,6 +31,9 @@ describe('dsh-base bundle', () => {
     expect(rows.find(row => row.id === 'credentials-openbao')).toEqual({
       id: 'credentials-openbao', name: '@deepseek-ai/dsh-credentials-openbao', disabled: true,
     })
+    expect(rows.find(row => row.id === 'tool-visual-show')).toEqual({
+      id: 'tool-visual-show', name: '@deepseek-ai/dsh-tool-visual-show', disabled: true,
+    })
     expect(rows.find(row => row.id === 'tool-secrets')).toEqual({
       id: 'tool-secrets', name: '@deepseek-ai/dsh-tool-secrets', disabled: true,
     })

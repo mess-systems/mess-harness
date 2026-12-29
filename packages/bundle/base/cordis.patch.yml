@@ -332,6 +332,10 @@
       name: '@deepseek-ai/dsh-credentials-openbao'
       disabled: true
 
+    - id: tool-visual-show
+      name: '@deepseek-ai/dsh-tool-visual-show'
+      disabled: true
+
     - id: tool-secrets
       name: '@deepseek-ai/dsh-tool-secrets'
       disabled: true

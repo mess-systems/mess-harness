@@ -579,8 +579,12 @@ export function checkWorkspaceManifest({ dir, manifest }: WorkspaceManifest): st
     if (manifest.publishConfig?.access !== 'public') {
       errors.push(`${label}: release member must set publishConfig.access to "public"`)
     }
-    // These named-secret plugins are maintained only in the fork.
-    const source = dir === 'packages/credentials/tool-secrets' || dir === 'packages/credentials/credentials-openbao'
+    // Only fork-owned plugins use the fork's repository URL.
+    const source = [
+      'packages/credentials/tool-secrets',
+      'packages/credentials/credentials-openbao',
+      'packages/deliverables/tool-visual-show',
+    ].includes(dir)
       ? 'git+https://github.com/mess-systems/mess-harness.git'
       : publishedRepositoryUrl
     if (manifest.repository?.type !== 'git'

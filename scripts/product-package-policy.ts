@@ -16,6 +16,7 @@ export interface ProductPackagePolicy {
  * Optional integrations may be reached by an optional bundle without becoming default capabilities.
  */
 export const PRODUCT_PACKAGE_POLICY: Readonly<Record<string, ProductPackagePolicy>> = {
+  'packages/deliverables/tool-visual-show': { category: 'optional', reason: 'Opt-in workspace visual snapshots for conversation cards.' },
   'packages/boot/remote-config': { category: 'optional', reason: 'Configuration retrieval shipped through the private Desktop Host, outside default CLI and Web profiles.' },
   'packages/credentials/credentials-openbao': {
     category: 'optional', reason: 'Requires an explicit HTTPS server, administrator mappings and a signed-in Keycloak session.',

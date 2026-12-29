@@ -1,0 +1,9 @@
+version: 1
+scenario: visual-show
+profile: headless
+composition: default
+recording: authored
+header:
+  class: visual-show
+  pin: true
+  systemPromptSource: text-turn

@@ -1,0 +1,8 @@
+{
+  "widget": "steps",
+  "steps": [
+    { "title": "Write the source", "text": "Create a local diagram and choose an accessible description." },
+    { "title": "Validate", "text": "Check that labels fit and no external resources are needed." },
+    { "title": "Publish", "text": "Save the poster in chat and download an SVG or PNG for the article." }
+  ]
+}
