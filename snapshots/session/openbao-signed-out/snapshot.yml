@@ -1,0 +1,10 @@
+version: 1
+scenario: openbao-signed-out
+profile: headless
+composition: default
+recording: authored
+header:
+  class: openbao-signed-out
+  pin: true
+  systemPromptSource: text-turn
+  toolSchemasSource: named-secrets

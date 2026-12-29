@@ -328,6 +328,10 @@
       name: '@deepseek-ai/dsh-tool-pwsh'
       disabled: !!js process.platform !== 'win32'
 
+    - id: credentials-openbao
+      name: '@deepseek-ai/dsh-credentials-openbao'
+      disabled: true
+
     - id: tool-secrets
       name: '@deepseek-ai/dsh-tool-secrets'
       disabled: true

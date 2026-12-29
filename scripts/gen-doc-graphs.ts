@@ -674,8 +674,17 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Credential seam',
     mode: 'seam',
     implementations: ['credentials-local'],
-    consumers: ['api-settings-controller', 'deepseek-auth', 'llm-pi-ai'],
+    consumers: ['api-settings-controller', 'deepseek-auth', 'llm-pi-ai', 'tool-secrets'],
     note: 'Configuration carries references to secrets; providers own the values. Consumers resolve per operation, so a rotated credential reaches the very next request; the settings controller exposes value-free views and write-only storage.',
+  },
+  {
+    key: 'openbao',
+    pkg: 'credentials-openbao',
+    title: 'Session-bound OpenBao source',
+    mode: 'service',
+    implementations: [],
+    consumers: ['tool-secrets'],
+    note: 'Uses a host-bound Keycloak identity to check KV v2 permissions and read named fields for approved commands and output filtering.',
   },
   {
     key: 'deepseekAccount',

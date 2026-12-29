@@ -256,6 +256,45 @@ Host service backing the generated `ctx.remote.credentials` namespace. It carrie
 
 Source: [`packages/api/settings-controller/src/credentials.ts`](../../packages/api/settings-controller/src/credentials.ts)
 
+<a id="ctxopenbao--openbaosource"></a>
+
+### `ctx.openbao` — `OpenBaoSource`
+
+Host-only bridge. An identity change replaces the previous binding atomically.
+
+```ts cordis-catalog
+/**
+ * Bind one authenticated identity and invalidate the previous binding.
+ * @param session - harness session identifier.
+ * @param identity - current signed-in host session with a fresh JWT callback.
+ */
+signIn(session: SessionId, identity: KeycloakSession): void
+
+/**
+ * Cancel in-flight access and discard the token for a session.
+ * @param session - harness session identifier.
+ */
+logout(session: SessionId): void
+
+/**
+ * Look up a live binding without contacting the server.
+ * @param session - harness session identifier.
+ * @returns session-bound access, or undefined when signed out.
+ */
+forSession(session: SessionId): OpenBaoAccess | undefined
+
+/**
+ * Check whether an administrator configured an exact public name.
+ * @param name - complete secret URI.
+ * @returns whether the name is configured, independent of permissions.
+ */
+has(name: string): boolean
+```
+
+Types: [SessionId](core.zh.md)
+
+Source: [`packages/credentials/credentials-openbao/src/index.ts`](../../packages/credentials/credentials-openbao/src/index.ts)
+
 <a id="authorization-events"></a>
 
 ### `authorization/*` events
