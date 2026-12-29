@@ -767,6 +767,7 @@
       "@deepseek-ai/dsh-tool-registry-native": ["./packages/core/tool-registry-native/src"],
       "@deepseek-ai/dsh-tool-registry-ptc": ["./packages/core/tool-registry-ptc/src"],
       "@deepseek-ai/dsh-tool-schedule": ["./packages/schedule/tool-schedule/src"],
+      "@deepseek-ai/dsh-tool-secrets": ["./packages/credentials/tool-secrets/src"],
       "@deepseek-ai/dsh-tool-session-control": ["./packages/session/tool-session-control/src"],
       "@deepseek-ai/dsh-tool-session-list": ["./packages/session-query/tool-session-list/src"],
       "@deepseek-ai/dsh-tool-session-query": ["./packages/experimental/tool-session-query/src"],

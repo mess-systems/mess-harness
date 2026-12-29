@@ -1,0 +1,11 @@
+version: 1
+scenario: named-secrets
+profile: headless
+composition: default
+recording: authored
+environment:
+  DSH_SNAPSHOT_DEPLOY_TOKEN: fixture-only
+header:
+  class: named-secrets
+  pin: true
+  systemPromptSource: text-turn
