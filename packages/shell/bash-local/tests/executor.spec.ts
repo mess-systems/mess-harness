@@ -246,6 +246,16 @@ describe('LocalBashExecutor.start (background process handles)', () => {
     expect(proc.readOutput().delta).toBe('out\n[stderr]\nerr\n')
   })
 
+  it('keeps both overflowing streams in memory when spilling is disabled', async () => {
+    const { bash } = await setup({ maxOutputBytes: 5 })
+    const result = await run(bash, bash.resolve({ command: 'printf 123456789; printf 987654321 >&2', spill: false }))
+    expect(result).toMatchObject({ timedOut: false, aborted: false, exitCode: 0 })
+    for (const stream of [result.stdout, result.stderr]) {
+      expect(stream.truncated).toBe(true)
+      expect(stream.spillPath).toBeUndefined()
+    }
+  })
+
   it('readOutput flags lossy reads and reports stdout spill paths', async () => {
     const { bash } = await setup({ maxOutputBytes: 100 })
     const proc = (await start(bash, bash.resolve({ command: 'for i in $(seq 1 100); do printf "line-%04d\\n" $i; done' })))

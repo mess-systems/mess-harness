@@ -173,6 +173,7 @@ export class PwshLocalExecutor extends ShellExecutor {
       timeoutMs,
       onExpiry: request.onExpiry ?? 'kill',
       stdoutMaxBytes,
+      ...request.spill === false ? { spill: false } : {},
       ...request.signal ? { signal: request.signal } : {},
       ...request.stdin !== undefined ? { stdin: request.stdin } : {},
       ...request.env !== undefined ? { env: request.env } : {},
@@ -198,8 +199,10 @@ export class PwshLocalExecutor extends ShellExecutor {
     signal: AbortSignal | undefined,
     argv: readonly string[],
   ): SubprocessSpawnSpec {
-    const collect = (maxBytes: number): SubprocessCollect =>
-      ({ maxBytes, spill: { maxBytes: this.config.maxSpillBytes.get() } })
+    const collect = (maxBytes: number): SubprocessCollect => {
+      if (spec.spill === false) return { maxBytes }
+      return { maxBytes, spill: { maxBytes: this.config.maxSpillBytes.get() } }
+    }
     return {
       argv: [...argv],
       cwd: spec.workdir,

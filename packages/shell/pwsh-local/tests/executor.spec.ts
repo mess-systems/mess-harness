@@ -230,6 +230,18 @@ describe('spawn construction (pure, every platform)', () => {
     }
   }
 
+  it('omits both spill configurations only for memory-only requests', async () => {
+    const ctx = createContext()
+    const subprocess = new CapturingSubprocessRuntime(ctx)
+    await ctx.plugin(PwshLocalExecutor, { maxOutputBytes: 128, maxSpillBytes: 512 })
+    await run(ctx.shell, ctx.shell.resolve({ command: 'echo first', spill: false }))
+    await run(ctx.shell, ctx.shell.resolve({ command: 'echo second' }))
+    for (const stream of ['stdout', 'stderr'] as const) {
+      expect(subprocess.specs[0]?.stdio[stream]).toEqual({ maxBytes: 128 })
+      expect(subprocess.specs[1]?.stdio[stream]).toEqual({ maxBytes: 128, spill: { maxBytes: 512 } })
+    }
+  })
+
   it('runs every command as ONE argv element under the UTF-8 encoding preamble', async () => {
     const ctx = createContext()
     const subprocess = new CapturingSubprocessRuntime(ctx)
@@ -640,6 +652,16 @@ describe.skipIf(!hasPwsh)('PwshLocalExecutor.start (background process handles)'
     const proc = (await start(bash, bash.resolve({ command: '[Console]::Out.Write("out"); [Console]::Error.WriteLine("err")' })))
     await proc.done
     expect(lf(proc.readOutput().delta)).toBe('out\n[stderr]\nerr\n')
+  })
+
+  it('keeps both overflowing streams in memory when spilling is disabled', async () => {
+    const { bash } = await setup({ maxOutputBytes: 5 })
+    const result = await run(bash, bash.resolve({ command: '[Console]::Out.Write("123456789"); [Console]::Error.Write("987654321")', spill: false }))
+    expect(result).toMatchObject({ timedOut: false, aborted: false, exitCode: 0 })
+    for (const stream of [result.stdout, result.stderr]) {
+      expect(stream.truncated).toBe(true)
+      expect(stream.spillPath).toBeUndefined()
+    }
   })
 
   it('readOutput flags lossy reads and reports stdout spill paths', async () => {
