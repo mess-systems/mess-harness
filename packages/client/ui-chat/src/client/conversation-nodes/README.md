@@ -69,6 +69,8 @@ If steering, a User message, or a trigger notice follows process output, the Tur
 <a id="whole-turn-folding"></a>
 ## Whole-Turn folding
 
+A successful `visual_show` root call places its card at the Turn level. Readers can inspect the source and download the figure with the process folded. Running and failed calls stay in the process.
+
 Whole-Turn folding controls the loaded process range, independently of secondary groups, in Compact, Standard, and Detailed. Verbose keeps that range visible and retains the duration/status header without a collapse action. A recorded Turn end makes that range eligible even when paging has not loaded the Turn start.
 
 The rules below use the default completion-time folding. The [collapse-timing preference](#collapse-timing) can defer the latest exchange's historical presentation without changing whole-Turn eligibility.

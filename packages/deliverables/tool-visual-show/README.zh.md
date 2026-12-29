@@ -97,7 +97,7 @@ HTML 默认只显示预览图。可选的文档预览先提供经过清理的基
 
 <a id="known-limitations-and-deferred-work"></a>
 
-修改 Mermaid 后，作者必须重新生成图示。验证过程独立检查 SVG，无法判断它与源文件是否一致。PNG 导出仅捕获静态画面。保留副本会增加 Session 大小。
+- 修改 Mermaid 后，作者必须重新生成图示。验证过程独立检查 SVG，无法判断它与源文件是否一致。PNG 导出仅捕获静态画面。保留副本会增加 Session 大小。
 
 <a id="dev-note"></a>
 ### 开发备注

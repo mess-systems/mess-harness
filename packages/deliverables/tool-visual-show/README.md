@@ -97,7 +97,7 @@ The schema stays fixed while mounted. Each receipt appends to the conversation.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-The author must regenerate the diagram after editing Mermaid. Validation checks the SVG independently and cannot establish whether it matches the source. PNG export captures a still frame. Saved copies increase Session size.
+- The author must regenerate the diagram after editing Mermaid. Validation checks the SVG independently and cannot establish whether it matches the source. PNG export captures a still frame. Saved copies increase Session size.
 
 <a id="dev-note"></a>
 ### Dev Note

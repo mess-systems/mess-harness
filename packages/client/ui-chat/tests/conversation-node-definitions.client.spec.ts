@@ -708,6 +708,32 @@ describe('built-in conversation node Definitions', () => {
     }
   })
 
+  it('keeps a successful visual outside the folded process on arrival and replay', () => {
+    for (const [name, failed, position] of [
+      ['visual_show', false, 'turn'], ['visual_show', true, undefined], ['read', false, undefined],
+    ] as const) {
+      const events = [
+        at(1, 'turn/start', { turn: 1 }),
+        at(2, 'step/start', { turn: 1, step: 1 }),
+        at(3, 'tool/call', { turn: 1, step: 1, callId: 'figure', name, arguments: '{}' }),
+        at(4, 'tool/result', {
+          turn: 1, step: 1, message: toolResult('figure', 'receipt', failed),
+        }, { surfaceOp: 'append' }),
+        at(5, 'step/end', { turn: 1, step: 1 }),
+        at(6, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+      ]
+      const live = assembler(events.slice(0, 3))
+      expect(node(snapshot(live), 'tool-call')?.groupTree).toBeUndefined()
+      for (const entry of events.slice(3)) live.append(entry)
+      for (const value of [live, assembler(events)]) {
+        value.flush()
+        const call = node(snapshot(value), 'tool-call')
+        expect(call).toBeDefined()
+        expect(call?.groupTree).toBe(position)
+      }
+    }
+  })
+
   it('opens exchanges only for human input claimed for Step 1; every other input stays an input', () => {
     const human = textMessage('block-human', 'first task')
     const steer = textMessage('block-steer', 'adjust course')

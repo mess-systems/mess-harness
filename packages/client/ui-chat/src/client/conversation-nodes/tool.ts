@@ -369,7 +369,9 @@ export const toolDefinition: ConversationNodeDefinition<ToolState> = {
     const data = current?.data.root === projected ? current.data : { root: projected } satisfies ToolChatData
     if (current?.data === data && current.anchorSeq === anchor
       && current.visibility === visibility && current.location === location) return current
-    return chatNode(context, 'tool-call', anchor, data, { visibility, location })
+    // A finished visual is part of the answer even when the reader folds the work behind it.
+    const visual = 'kind' in projected && projected.name === 'visual_show' && !projected.isError
+    return chatNode(context, 'tool-call', anchor, data, { visibility, location, groupTree: visual ? 'turn' : undefined })
   },
 }
 
